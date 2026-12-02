@@ -96,7 +96,7 @@ flowchart LR
 
 ### 1.4. Chỉ số North Star
 
-**Số suất ăn không bị bỏ đi mỗi tuần** = (số suất bị bỏ theo cách làm thông thường) − (số suất bị bỏ khi dùng hệ thống), tính trên **cùng một nhu cầu mô phỏng** (mục 10.5). Chỉ số này tăng khi quán nấu sát hơn (B, D) **và** khi bán được hàng dư (A). Vì có thể "giảm lãng phí" bằng cách nấu quá ít, North Star **luôn hiển thị cùng hai chỉ số chặn**: số khách vãng lai bị lỡ (nhu cầu thật − đã bán) và lãi gộp, đều so với cách làm thông thường (mục 10.6). Chỉ công bố "giảm lãng phí" khi số khách bị lỡ **không cao hơn** cách làm thông thường.
+**Số suất ăn không bị bỏ đi mỗi tuần** = (số suất bị bỏ theo cách làm thông thường) − (số suất bị bỏ khi dùng hệ thống), tính trên **cùng một nhu cầu mô phỏng** (mục 10.5). Chỉ số này tăng khi quán nấu sát hơn (B, D) **và** khi bán được hàng dư (A). Vì có thể "giảm lãng phí" bằng cách nấu quá ít, North Star **luôn hiển thị cùng hai chỉ số chặn**: số khách vãng lai bị lỡ (nhu cầu thật − đã bán giá gốc − khách chuyển kênh đã mua giờ vàng) và lãi gộp, đều so với cách làm thông thường (mục 10.6). Chỉ công bố "giảm lãng phí" khi **cả hai** chỉ số chặn đạt: số khách bị lỡ **không cao hơn** và lãi gộp **không thấp hơn** cách làm thông thường. Trong so sánh lãi gộp, doanh thu của suất "không đến lấy" **không** được tính (chỉ tính doanh thu bán lại nếu có), để hệ thống không được lợi từ người mua trả tiền mà không ăn. Đóng góp của từng hướng: **D** giảm chi phí và lãng phí **nguyên liệu**; **B** và **A** giảm lãng phí **suất ăn**.
 
 ---
 
@@ -111,13 +111,13 @@ flowchart LR
 | T−1 19:00–20:00 | Quán xem và xác nhận nhu cầu nguyên liệu | D |
 | **T−1 20:00** | **Chốt gom đơn**, giải tối ưu, gửi đơn nhà cung cấp. Mở **đặt trước trong ngày** cho ngày T. | D → B |
 | T 05:00–06:00 | Nhà cung cấp giao hàng; tạo lô nguyên liệu | D |
-| **T 10:00** | **Đóng** đặt trước trong ngày. Tính và duyệt kế hoạch nấu. Bắt đầu bán (10:00–21:00). | B |
+| **T 10:00** | **Đóng** đặt trước trong ngày. Tính và duyệt kế hoạch nấu **hai mẻ** (mẻ trưa + mẻ chiều). Nấu **mẻ trưa**; bắt đầu bán. | B |
 | T 11:00–13:30 | Người mua lấy suất đặt trước. 13:30: suất chưa lấy → "không đến lấy", trả về tồn tự do. | B |
-| **T 16:00** | Quán báo số suất đang có. AI đề xuất giờ vàng. Quán duyệt trước 18:00. | A |
+| **T 16:00** | Mẻ trưa hết thời hạn giữ → phần còn lại bị bỏ. Nấu **mẻ chiều** theo kế hoạch đã duyệt. Quán báo số suất mẻ chiều; AI đề xuất giờ vàng (chỉ cho suất mẻ chiều); quán duyệt trước 18:00. | A |
 | **T 18:00–21:00** | Giờ vàng: người mua tìm, đặt giữ (giữ tối đa 30 phút), đến lấy. | A |
 | **T 21:00** | Đóng ngày: suất còn lại bị bỏ (an toàn thực phẩm). Ghi kết quả bán → dữ liệu ngày sau. | A → D |
 
-Giả định đơn giản hóa (ghi rõ trong sản phẩm): quán nấu theo kế hoạch chốt lúc 10:00, chia mẻ trong ngày; mỗi món có **giờ bán an toàn cuối cùng** do quán khai báo; giờ vàng không vượt quá giờ đó.
+**Mẻ nấu và thời hạn giữ (an toàn thực phẩm):** mỗi ngày có hai mẻ — **mẻ trưa** nấu lúc 10:00 và **mẻ chiều** nấu lúc 16:00, cả hai do kế hoạch nấu lúc 10:00 quyết định. Mỗi suất chỉ được bán trong `[giờ nấu, giờ nấu + max_hold_hours)`, với `max_hold_hours` theo **loại món**, do **hệ thống** quy định (bảng `hold_policy`; trong demo mặc định 6 giờ, là giả định — khi triển khai, MoMo đặt theo quy chuẩn an toàn thực phẩm), **không do quán tự khai**. Vì vậy mẻ trưa bán đến 16:00, mẻ chiều bán đến 21:00; giờ vàng chỉ bán suất **mẻ chiều**, và người mua luôn thấy "nấu lúc 16:00". Giảm lãng phí trước hết bằng cách **nấu đúng mẻ chiều**; giờ vàng chỉ xử lý phần mẻ chiều đã nấu mà dự báo không bán hết. Trách nhiệm an toàn thực phẩm thuộc về quán (điều khoản dịch vụ), có kênh báo cáo sự cố cho người mua.
 
 ### 2.2. Đồng hồ mô phỏng (bắt buộc cho bản demo)
 
@@ -129,20 +129,20 @@ Giám khảo có thể dùng thử vào bất kỳ giờ nào, nên hệ thống
 | **P1** Khóa đặt trước | T−1 19:00 | Khóa suất đặt trước ngày T; dự báo; tính nhu cầu nguyên liệu | Quán: xem, sửa, xác nhận nhu cầu nguyên liệu; cập nhật tồn nguyên liệu (nhu cầu tự tính lại, BR-23). |
 | **P2** Chốt gom đơn | T−1 20:00 | Giải tối ưu mua riêng và gom đơn; tạo đơn nhà cung cấp; mở đặt trong ngày | Quán: xem kết quả, tiết kiệm. Người mua: đặt trước trong ngày. |
 | **P3** Nhận hàng | T 06:00 | Tác nhân đặt trong ngày cho khoảng 20:00–06:00 (qua dịch vụ UC-B03); giao hàng → lô nguyên liệu; loại lô hết hạn | Người mua: đặt trước trong ngày. |
-| **P4** Kế hoạch nấu | T 10:00 | Tác nhân đặt trong ngày cho khoảng 06:00–10:00; đóng đặt trong ngày; tính kế hoạch nấu | Quán: duyệt kế hoạch nấu. |
+| **P4** Kế hoạch nấu | T 10:00 | Tác nhân đặt trong ngày cho khoảng 06:00–10:00; đóng đặt trong ngày; tính kế hoạch nấu hai mẻ | Quán: duyệt kế hoạch nấu. |
 | **P5** Giờ trưa | T 12:00 | Mô phỏng bán 10:00–12:00; tác nhân lấy suất (ở mọi quán, kể cả M01, tự xác nhận với nhãn mô phỏng) | Quán: xác nhận người mua lấy suất (mã lấy món). |
-| **P6** Kiểm kho | T 16:00 | Theo thứ tự thời gian: tác nhân lấy suất 12:00–13:30 → xử lý "không đến lấy" lúc 13:30 → mô phỏng bán 12:00–16:00; tính đề xuất giờ vàng | Quán: báo số suất đang có bằng câu nói; duyệt/sửa/đăng giờ vàng. |
+| **P6** Kiểm kho | T 16:00 | Theo thứ tự thời gian: tác nhân lấy suất **và** mô phỏng bán 12:00–13:30 → "không đến lấy" lúc 13:30 → mô phỏng bán 13:30–16:00 → 16:00: bỏ phần mẻ trưa còn lại, nấu mẻ chiều, tính đề xuất giờ vàng (UC-S09) | Quán: báo số suất đang có bằng câu nói; duyệt/sửa/đăng giờ vàng. |
 | **P7** Giờ vàng | T 18:00 → 19:00 → 20:00 | Mô phỏng bán 16:00–18:00; mở ưu đãi; mỗi bước giờ: mô phỏng khách, hết hạn giữ chỗ | Người mua: tìm, đặt giữ. Quán: xác nhận lấy món. |
 | **P8** Đóng ngày | T 21:00 | Mô phỏng giờ 20:00–21:00 (như một bước P7); rồi UC-S06: hết hạn giữ chỗ, đóng ưu đãi, tổng kết **tạm** vào `day_close`, so sánh mô phỏng | Xem tổng kết; quán xác nhận số dư cuối ngày. |
 
 **Luật của đồng hồ:**
 1. Chỉ đi tới, không lùi. Muốn làm lại thì **Đặt lại phiên**.
-2. Khi tua qua nhiều giai đoạn, mọi việc trong khoảng đó chạy **tuần tự theo thời gian**; tại cùng một thời điểm, việc khóa/đóng chạy trước việc mô phỏng của khoảng kế tiếp. Mô phỏng bán chạy theo **khoảng thời gian nhỏ nhất giữa hai mốc**: giờ 13:00–14:00 được tách thành 13:00–13:30 và 13:30–14:00, nên suất "không đến lấy" trả về lúc 13:30 chỉ bán được cho khách của 13:30–14:00 trở đi.
+2. Khi tua qua nhiều giai đoạn, mọi việc trong khoảng đó chạy **tuần tự theo thời gian**; tại cùng một thời điểm, việc khóa/đóng chạy trước việc mô phỏng của khoảng kế tiếp. Mô phỏng bán chạy theo **khoảng thời gian nhỏ nhất giữa hai mốc**: giờ 13:00–14:00 được tách thành 13:00–13:30 và 13:30–14:00, nên suất "không đến lấy" trả về lúc 13:30 chỉ bán được cho khách của 13:30–14:00 trở đi; nhu cầu của giờ 13 được chia đều số nguyên cho hai nửa giờ, phần dư cho nửa đầu.
 3. Nếu còn việc cần **người dùng quyết định**, hệ thống hỏi trước khi tua và người dùng phải tự chọn một phương án (hệ thống không quyết thay):
    - P1 (nhu cầu nguyên liệu): "Xác nhận theo đề xuất và tham gia gom đơn" / "Tự mua riêng theo đề xuất (không gom)" (BR-15).
    - P4 (kế hoạch nấu): "Duyệt theo đề xuất" / sửa rồi duyệt. Không có lựa chọn bỏ qua vì suất đặt trước đã khóa phải được nấu (BR-24).
    - P6 (giờ vàng): "Đăng theo đề xuất" / sửa rồi đăng / "Không mở giờ vàng hôm nay".
-4. **Tua xa nhiều giai đoạn** chạy từng giai đoạn một. Trước khi **rời** hoặc khi vừa **bước vào** P1, P4, P6 mà quán M01 còn quyết định chưa có, quá trình **dừng tại giai đoạn đó** và trả HTTP 200 với `status = "stopped"`, `stopped_at` và dữ liệu cần quyết định (nhu cầu nguyên liệu / kế hoạch nấu / đề xuất giờ vàng); các giai đoạn đã chạy trước điểm dừng được giữ nguyên. "Đã quyết định" được định nghĩa: **P1** — M01 có dòng `groupbuy_participation` (chọn `groupbuy` thì mọi dòng `groupbuy_needs` của M01 đã có `need_confirmed`; hoặc chọn `standalone`), hoặc lời gọi tua có `approvals.p1`; **P4** — mọi `cook_plans` của M01 ở trạng thái `approved`; **P6** — mọi món **đủ điều kiện** giờ vàng (BR-04) của M01 đã có ưu đãi đang hoạt động, hoặc có đề xuất mới nhất với `decision ≠ pending` (M01 không có món đủ điều kiện → không cần quyết định). Lời gọi tua có thể gửi kèm `approvals` để **ủy quyền trước** đúng các lựa chọn: `p1 ∈ {groupbuy, standalone}`, `p4 = accept_recommendation`, `p6 ∈ {accept_recommendation, no_golden_hour}` (`accept_recommendation` phải kèm `safety_attested = true` — BR-19); các lựa chọn này chỉ áp dụng **sau khi** giai đoạn đó được tính và **chỉ cho những món còn `pending` và chưa có ưu đãi đang hoạt động** (không đụng tới ưu đãi đã đăng). Muốn sửa số thì phải dừng ở giai đoạn đó.
+4. **Tua xa nhiều giai đoạn** chạy từng giai đoạn một. Trước khi **rời** hoặc khi vừa **bước vào** P1, P4, P6 mà quán M01 còn quyết định chưa có, quá trình **dừng tại giai đoạn đó** và trả HTTP 200 với `status = "stopped"`, `stopped_at` và dữ liệu cần quyết định (nhu cầu nguyên liệu / kế hoạch nấu / đề xuất giờ vàng); các giai đoạn đã chạy trước điểm dừng được giữ nguyên. "Đã quyết định" được định nghĩa: **P1** — M01 có dòng `groupbuy_participation` (chọn `groupbuy` thì mọi dòng `groupbuy_needs` của M01 đã có `need_confirmed`; hoặc chọn `standalone`), hoặc lời gọi tua có `approvals.p1`; **P4** — mọi `cook_plans` của M01 ở trạng thái `approved`; **P6** — mọi món **đủ điều kiện** giờ vàng (BR-04) của M01 đã có ưu đãi đang hoạt động, hoặc có đề xuất mới nhất với `decision ≠ pending` (M01 không có món đủ điều kiện → không cần quyết định). Lời gọi tua có thể gửi kèm `approvals` để **ủy quyền trước** đúng các lựa chọn: `p1 ∈ {groupbuy, standalone}`, `p4 = accept_recommendation`, `p6 ∈ {accept_recommendation, no_golden_hour}` (`accept_recommendation` phải kèm `safety_attested = true` — BR-19); với đề xuất có `k* = 0` (kể cả khi tồn tự do bằng 0), `accept_recommendation` tương đương "Không mở" (`decision = declined`); các lựa chọn này chỉ áp dụng **sau khi** giai đoạn đó được tính và **chỉ cho những món còn `pending` và chưa có ưu đãi đang hoạt động** (không đụng tới ưu đãi đã đăng). Muốn sửa số thì phải dừng ở giai đoạn đó.
 5. **Bước giờ trong P7:** P7 có ba bước `P7a` (18:00), `P7b` (19:00), `P7c` (20:00), lưu ở `demo_sessions.step`; mỗi lần "Sang giai đoạn tiếp" đi đúng một bước. Khi tua từ mốc h sang mốc kế tiếp, theo thứ tự: (i) mô phỏng khách vãng lai trong giờ đó; (ii) tác nhân mô phỏng đặt giữ giờ vàng cho giờ đó (mục 10.3); (iii) tác nhân giờ vàng **luôn** đến lấy ngay trong cùng bước (`p_pickup` chỉ áp dụng cho suất đặt trước — mục 10.3); (iv) hết hạn mọi nhóm đặt giữ có `hold_expires_at ≤ sim_now mới`. Vì tác nhân chỉ hành động khi tua, **trong một bước giám khảo luôn được chọn trước**.
 6. **Hạn giữ tính theo giờ mô phỏng.** Giờ mô phỏng không trôi khi người dùng thao tác, nên giám khảo luôn đủ thời gian xác nhận lấy món; đồng hồ đếm trên giao diện hiển thị số **phút mô phỏng** còn lại (không đếm theo giờ thật).
 7. **Mỗi phiên chỉ có một lời gọi tua tại một thời điểm.** `/clock/advance` gửi kèm `from_phase`, `from_step` mà giao diện đang thấy; server khóa dòng phiên (`SELECT … FOR UPDATE`; SQLite: `BEGIN IMMEDIATE`) và trả `PHASE_NOT_ALLOWED` (409) nếu không khớp. "Đặt lại phiên" lấy cùng khóa. Sau khi tua xong, mọi tab tải lại trạng thái từ `/clock`.
@@ -164,26 +164,28 @@ Trong một phiên, giám khảo đóng **hai vai** chuyển qua lại bằng n�
 | **BR-01** | Với mọi món: `0 < f ≤ p` và `0 < p_pre ≤ p`. |
 | **BR-02** | Giá giờ vàng `g` thuộc tập mức giá cho phép `{⌊0,8p⌋, ⌊0,7p⌋, ⌊0,6p⌋}` (làm tròn xuống 1.000đ) **và** `g ≥ f`. Mức nào < f bị loại. Nếu hai mức trùng giá sau làm tròn (món giá thấp), chỉ giữ **mức cao hơn** (giảm ít hơn). Ưu đãi và đề xuất lưu cả `price_level ∈ {L80, L70, L60}` để Trình mô phỏng dùng đúng conv/θ. |
 | **BR-03** | Không ràng buộc `g ≥ p_pre`: suất đặt trước phục vụ **bữa trưa**, giờ vàng phục vụ **bữa tối** — hai dịp ăn khác nhau. Rủi ro "chờ giảm giá" được kiểm soát bằng: mở muộn từ 18:00 (BR-05); số suất mặc định do T4 tính đã trừ phần ăn mòn (tỉ lệ chuyển kênh θ, mục 7.9); và chỉ số theo dõi tỉ lệ chuyển kênh (mục 10.6). |
-| **BR-04** | Số suất giờ vàng `k` do quán chọn, `0 ≤ k ≤ tồn tự do` tại lúc đăng; phương án của bộ tối ưu T4 là **giá trị mặc định** hiển thị sẵn. Một món **đủ điều kiện giờ vàng** khi và chỉ khi: `golden_hour_enabled = true`, `last_safe_sale_time > 18:00` và `⌊0,8p⌋₁₀₀₀ ≥ f` (tập mức giá Λ không rỗng). Món không đủ điều kiện: không chạy T4, `Gᵢˢ = 0` trong T3. |
-| **BR-05** | Giờ vàng mở 18:00, kết thúc tại `min(21:00, giờ bán an toàn cuối cùng của món)`. Chỉ thấy và đặt giữ được trong khung này. |
-| **BR-06** | Kế hoạch nấu không được vượt `suất đặt trước + P90(nhu cầu vãng lai)`: không nấu thêm **để dành bán giờ vàng**. Giờ vàng chỉ là kênh xả hàng dư. |
+| **BR-04** | Số suất giờ vàng `k` do quán chọn, `0 ≤ k ≤ tồn tự do` tại lúc đăng; phương án của bộ tối ưu T4 là **giá trị mặc định** hiển thị sẵn. Một món **đủ điều kiện giờ vàng** khi và chỉ khi: `golden_hour_enabled = true`, `window_end > 18:00` (BR-05, tức `max_hold_hours > 2`) và `⌊0,8p⌋₁₀₀₀ ≥ f` (tập mức giá Λ không rỗng). Món không đủ điều kiện: không chạy T4, `Gᵢˢ = 0` trong T3. |
+| **BR-05** | Giờ vàng mở 18:00, kết thúc tại `window_end = min(21:00, 16:00 + max_hold_hours của loại món)` (hết thời hạn giữ của mẻ chiều). Chỉ thấy và đặt giữ được trong khung này. |
+| **BR-06** | Kế hoạch nấu theo **từng mẻ** không được vượt dự báo: mẻ trưa `c_Lᵢ ≤ Lᵢ + P90(W_Lᵢ)`, mẻ chiều `c_Dᵢ ≤ P90(W_Dᵢ)` (`W_L`, `W_D` = nhu cầu vãng lai 10:00–16:00 và 16:00–21:00): không nấu thêm **để dành bán giờ vàng**. Giờ vàng chỉ là kênh xả hàng dư của mẻ chiều. |
 | **BR-07** | Mỗi món có sức chứa đặt trước mỗi ngày `cap_pre`. Tổng suất đặt trước (đang giữ + đã khóa + đã lấy + không đến lấy) của món trong ngày ≤ `cap_pre`. Khi sửa: `cap_pre` không được nhỏ hơn số suất đã nhận của các ngày đang mở, và `Σᵢ cap_pre ≤ sức nấu tối đa/ngày` của quán (bảo đảm suất đặt trước luôn nấu được). |
 | **BR-08** | Suất đặt trước ngày T sửa/hủy được đến **T−1 19:00**; sau đó khóa. Suất đặt trong ngày (T−1 20:00 → T 10:00) **khóa ngay** khi đặt. |
 | **BR-09** | Đặt trong ngày chỉ được chấp nhận nếu sau khi thêm vẫn thỏa: với mọi nguyên liệu j, `Σᵢ BOMᵢⱼ × Lᵢ ≤ Avail_j(T)` và `Σᵢ Lᵢ ≤ sức nấu tối đa/ngày`, với `Lᵢ` = tổng suất đặt trước đã khóa của món i, `Avail_j(T)` = tồn lô còn hạn tại T **+ hàng đã đặt mua cho ngày T nhưng chưa giao** (sau 06:00 hàng đã thành lô nên không cộng hai lần). |
 | **BR-10** | Suất đặt trước không lấy trước 13:30 → trạng thái `không đến lấy`, suất quay về tồn tự do. (Bản MoMo: người mua đã trả trước, quán không mất tiền.) |
+| **BR-28** | Đặt giữ giờ vàng được **thanh toán khi đặt** (demo: thanh toán mô phỏng), hoàn tiền tự động (mô phỏng) khi hết hạn giữ, bị hủy hoặc quán không giao; mỗi người mua có tối đa **2** nhóm `held` cùng lúc (chống giữ chỗ rồi bỏ). Vượt → `HOLD_LIMIT`. |
 | **BR-11** | Nhóm đặt giữ hết hạn sau `min(lúc đặt + 30 phút, giờ kết thúc sớm nhất của các ưu đãi trong nhóm)`; hết hạn → trả **toàn bộ** suất của nhóm về các ưu đãi. |
 | **BR-12** | Mọi lần trừ số lượng (suất đặt trước, suất giờ vàng) là **nguyên tử**: chỉ trừ khi còn đủ; mỗi yêu cầu có `idempotency_key` duy nhất. Không bao giờ âm. |
 | **BR-13** | Nhu cầu nguyên liệu quán xác nhận ≥ **nhu cầu tối thiểu** (đủ cho các suất đặt trước đã khóa). |
 | **BR-14** | Gom đơn đảm bảo **không quán nào trả nhiều hơn mua riêng** (ràng buộc trong mô hình tối ưu, mục 7.6). |
-| **BR-15** | Ở P1, quán chọn một trong hai: (a) xác nhận nhu cầu và **tham gia gom đơn**; (b) **tự mua riêng** theo `need_recommended` (nghiệm T2a). Cả hai đều là quyết định của quán (`decided_by = merchant`). Nếu đến 20:00 quán chưa chọn: cài đặt thường trực `auto_standalone_if_unconfirmed` **bật** (mặc định) → mua riêng theo `need_recommended`, `decided_by = auto_setting`; **tắt** → vẫn mua riêng **tối thiểu `need_min`** (đủ cho các suất đặt trước đã khóa — nghĩa vụ với người mua đã trả trước), `decided_by = auto_obligation`. Trong demo, quán của giám khảo luôn được hỏi trước khi tua; tác nhân mô phỏng chọn (a). |
-| **BR-16** | Lô nguyên liệu dùng được đến hết `ngày hết hạn = ngày nhận + shelf_life_days − 1`. Xuất kho theo **hết hạn trước, xuất trước (FEFO)** với khóa sắp xếp `(expiry_date, received_date, seq)` (`seq` tăng dần trong phiên) để kết quả tái lập được. Giá vốn của mỗi lần xuất ghi ở `inventory_movements.cost_vnd = ⌊|qty_delta| × total_cost_vnd / qty_initial⌋`; lần xuất làm lô về 0 nhận phần dư để tổng đúng bằng `total_cost_vnd`. |
+| **BR-15** | Ở P1, quán chọn một trong hai: (a) xác nhận nhu cầu và **tham gia gom đơn**; (b) **tự mua riêng** theo `need_recommended` (nghiệm T2a). Cả hai đều là quyết định của quán (`decided_by = merchant`). Nếu đến 20:00 quán chưa chọn: hệ thống **không tự đặt hàng** (Q5). Cài đặt `auto_standalone_if_unconfirmed` (mặc định **tắt**) chỉ khi quán đã chủ động bật mới cho phép mua riêng theo `need_recommended` (`decided_by = auto_setting`); khi tắt, quán nhận **danh sách đi chợ** (`need_recommended`, tối thiểu `need_min` cho suất đã khóa) và cảnh báo `auto_obligation`, rồi tự mua và **nhập lượng đã mua ở P3** (UC-M01 mở thêm ở P3 cho trường hợp này). "Mua riêng" trong demo là mô phỏng; khi triển khai, mua riêng nghĩa là quán tự đi mua theo danh sách. Trong demo, quán của giám khảo luôn được hỏi trước khi tua; tác nhân mô phỏng chọn (a). |
+| **BR-16** | Lô nguyên liệu dùng được đến hết `ngày hết hạn = ngày nhận + shelf_life_days − 1`. Xuất kho theo **hết hạn trước, xuất trước (FEFO)** với khóa sắp xếp `(expiry_date, received_date, seq)` (`seq` tăng dần trong phiên) để kết quả tái lập được. Giá vốn của mỗi lần xuất ghi ở `inventory_movements.cost_vnd = ⌊abs(qty_delta) × total_cost_vnd / qty_initial⌋`; lần xuất làm lô về 0 nhận phần dư để tổng đúng bằng `total_cost_vnd`. |
 | **BR-17** | Ràng buộc an toàn/dị ứng của người mua là **ràng buộc cứng**. Món có thuộc tính tương ứng **chưa rõ** (`null`) bị loại và nêu lý do; không bao giờ khẳng định "phù hợp" khi không biết. |
 | **BR-18** | Giá, tồn, sức chứa luôn đọc từ cơ sở dữ liệu tại thời điểm xử lý; giá hiển thị cho người mua được kiểm tra lại khi xác nhận. Lệch → báo và yêu cầu xác nhận lại. |
 | **BR-19** | Khi đăng giờ vàng, quán phải tick xác nhận "món còn đảm bảo an toàn thực phẩm đến hết khung giờ". |
-| **BR-20** | Suất còn lại lúc đóng ngày bị bỏ, ghi nhận là **lãng phí**. |
+| **BR-20** | Suất còn lại khi **hết thời hạn giữ của mẻ** (mẻ trưa: 16:00; mẻ chiều: lúc đóng ngày) bị bỏ, ghi nhận là **lãng phí**. Khách vãng lai không mua được suất đã hết thời hạn giữ. |
+| **BR-27** | Giờ vàng chỉ bán suất **mẻ chiều**. Nếu số suất mẻ chiều quán báo lúc 16:00 lớn hơn lượng đã duyệt (`c_D`), phần vượt bị gắn cờ "nấu ngoài kế hoạch": **không** được đưa vào giờ vàng (`k ≤ min(số báo, c_D) − đã giữ`) và không được tính vào North Star. |
 | **BR-21** | Mọi lời giải thích hiển thị được sinh từ **dữ kiện có cấu trúc** (mẫu câu), không do LLM tự viết số liệu. |
 | **BR-22** | Một lần đặt giữ là một **nhóm** (combo) gồm một hoặc nhiều dòng ưu đãi của **cùng một quán**, giữ theo kiểu **tất cả hoặc không** trong một transaction, có một mã lấy món và một hạn giữ. |
-| **BR-23** | Điều chỉnh tồn nguyên liệu chỉ làm được ở P0–P1. Nếu ở P1, nhu cầu nguyên liệu của quán được **tính lại ngay** và xác nhận trước đó và lựa chọn tham gia (`groupbuy_participation`) bị xóa (quán phải chọn lại). |
+| **BR-23** | Điều chỉnh tồn nguyên liệu chỉ làm được ở P0–P1, và ở P3 **chỉ** cho quán không có đơn nguyên liệu trong chu kỳ (nhập lượng tự mua). Nếu ở P1, nhu cầu nguyên liệu của quán được **tính lại ngay**; xác nhận trước đó và lựa chọn tham gia (`groupbuy_participation`) bị xóa (quán phải chọn lại). |
 | **BR-24** | Kế hoạch nấu **bắt buộc được duyệt** trước khi rời P4 (theo đề xuất hoặc đã sửa) — không có lựa chọn bỏ qua, vì suất đặt trước đã khóa phải được nấu. Duyệt = nấu và trừ nguyên liệu FEFO, xử lý các món theo `item_id` tăng dần (quy tắc này cũng áp dụng cho baseline). |
 | **BR-25** | Mọi thao tác ghi là **chuyển trạng thái có điều kiện** trong cùng transaction (ví dụ `cook_plans`: recommended → approved; `day_close`: provisional → final; xác nhận nhu cầu; đăng ưu đãi chỉ khi món chưa có ưu đãi đang hoạt động). Mọi POST ghi dữ liệu mang `idempotency_key`: gửi lại cùng khóa + cùng nội dung → trả **đúng kết quả lần đầu**; cùng khóa khác nội dung → `IDEMPOTENCY_CONFLICT`; thao tác lặp lại trên đối tượng đã chuyển trạng thái (bấm đúp, hai tab) → `LOCKED`. Kế hoạch nấu đã duyệt không sửa được. |
 | **BR-26** | Mỗi người mua có tối đa **một** suất bữa trưa đang hiệu lực (không `cancelled`) cho mỗi ngày phục vụ: ngày đã có suất bị loại khỏi đề xuất gói mới; đặt trong ngày cho ngày đã có suất → `DUPLICATE_DAY`. |
@@ -257,10 +259,10 @@ flowchart TB
 
 | Adapter | Hôm nay (giả lập) | Khi MoMo triển khai (giả định, cần MoMo xác nhận) |
 |---|---|---|
-| `SalesHistorySource` | Bảng `sales_history` giả lập | Lịch sử giao dịch QR theo quán, giờ + số dư cuối ngày quán báo |
+| `SalesHistorySource` | Bảng `sales_history` giả lập | Dữ liệu QR của MoMo chỉ có **số tiền và giờ**, không có từng món, không thấy tiền mặt và không thấy giờ hết hàng. Dữ liệu từng món đến từ: đơn trong app/QR thực đơn, và **số dư cuối ngày quán báo** (UC-M09) + kế hoạch nấu. Dữ liệu QR dùng cho tổng nhu cầu và tỉ lệ theo giờ; quán mới dùng mức trung bình theo loại món. Cần **sự đồng ý** của quán; dữ liệu thuộc về quán; gom đơn **không bao giờ** cho quán này thấy số lượng của quán khác |
 | `MerchantCatalogSource` | Bảng `merchants`, `menu_items`, `recipes` | Hồ sơ đối tác MoMo + thực đơn quán khai báo |
-| `SupplierSource` | Bảng `suppliers`, `supplier_offers`, giá bậc thang | Đối tác cung ứng của MoMo / đầu mối |
-| `PaymentGateway` | "Thanh toán mô phỏng" (luôn thành công) | Thanh toán trước bằng ví MoMo |
+| `SupplierSource` | Bảng `suppliers`, `supplier_offers`, giá bậc thang | **Đối tác B2B sẵn có** (đầu mối, nhà phân phối) — MoMo không tự làm nhà cung cấp. Lợi ích cho nhà cung cấp: khối lượng gộp, **đã trả trước** qua MoMo (không rủi ro công nợ), một lần đối soát; MoMo cung cấp thanh toán và (tầm nhìn) tài trợ vốn nhập hàng |
+| `PaymentGateway` | "Thanh toán mô phỏng" (luôn thành công) | Thanh toán trước bằng ví MoMo cho suất đặt trước **và** cho nhóm đặt giữ giờ vàng (hoàn tiền tự động khi hết hạn giữ hoặc quán không giao được) |
 | `WeatherCalendarSource` | Bảng `calendar_features` giả lập | Lịch, thời tiết thật |
 | `BuyerProfileSource` | Người mua giả lập | Tài khoản MoMo (có đồng ý của người dùng) |
 
@@ -298,7 +300,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 | UC-M04 | Xem kết quả gom đơn & tiết kiệm | Quán | P2–P8 | T | P0 |
 | UC-M05 | Duyệt kế hoạch nấu | Quán | P4 | D, T | P0 |
 | UC-M06 | Xác nhận người mua lấy suất (mã) | Quán | P5, P7 | — | P0 |
-| UC-M07 | Báo số suất đang có bằng câu nói | Quán | P6 | H | P0 |
+| UC-M07 | Báo số suất đang có bằng câu nói | Quán | P6 | H, T | P0 |
 | UC-M08 | Duyệt & đăng giờ vàng | Quán | P6 | D, T | P0 |
 | UC-M09 | Tổng kết ngày, xác nhận số dư bằng câu nói | Quán | P8 | H | P0 |
 | UC-B01 | Lập gói bữa trưa bằng câu nói | Người mua | P0–P8 | H, G, T | P0 |
@@ -308,7 +310,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 | UC-B05 | Đặt giữ giờ vàng | Người mua | P7 | — | P0 |
 | UC-B06 | Xem đơn, mã lấy món, tiết kiệm | Người mua | bất kỳ | — | P0 |
 | UC-S01 | Khóa suất đặt trước đã qua giờ khóa | Đồng hồ | mỗi lần tua | — | P0 |
-| UC-S01b | Dự báo, nhu cầu nguyên liệu ngày T | Đồng hồ | → P1 | D | P0 |
+| UC-S01b | Dự báo, nhu cầu nguyên liệu ngày T | Đồng hồ | → P1 | D, T | P0 |
 | UC-S02 | Chốt gom đơn & tối ưu | Đồng hồ | → P2 | T | P0 |
 | UC-S03 | Nhận hàng, tạo lô | Đồng hồ | → P3 | — | P0 |
 | UC-S04 | Xử lý "không đến lấy" lúc 13:30 | Đồng hồ | → P6 | — | P0 |
@@ -326,7 +328,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 #### UC-C01 · Bắt đầu / đặt lại phiên
 - **Tiền điều kiện:** không.
 - **Kích hoạt:** giám khảo mở trang chủ, bấm "Trải nghiệm ngay"; hoặc bấm "Đặt lại phiên".
-- **Luồng chính:** (1) Tạo `demo_sessions` với `seed` cố định, `phase = P0`, `sim_now = 2026-12-09T18:00+07:00`. (2) Sao chép dữ liệu khởi tạo theo phiên: lô nguyên liệu (tồn dự kiến cuối ngày T−1 của từng quán), suất đặt trước có sẵn của tác nhân (đã `held`), và `item_settings` theo công thức: `p = default_list_price_vnd`; `p_pre = ⌊0,9p⌋₁₀₀₀`; `f = ⌊0,6p⌋₁₀₀₀`; `cap_pre = ⌊0,5 × daily_cook_capacity / số món của quán⌋`; `golden_hour_enabled = (last_safe_sale_time > 18:00)`. Người mua "Minh" của giám khảo **không** thuộc 40 tác nhân và không có đơn sẵn. (3) Đặt cookie phiên (httpOnly). (4) Hiển thị hướng dẫn 3 bước.
+- **Luồng chính:** (1) Tạo `demo_sessions` với `seed` mặc định (hoặc seed ngẫu nhiên nếu giám khảo chọn "Phiên với seed ngẫu nhiên"), `phase = P0`, `sim_now = 2026-12-09T18:00+07:00`. (2) Sao chép dữ liệu khởi tạo theo phiên: lô nguyên liệu (tồn dự kiến cuối ngày T−1 của từng quán), suất đặt trước có sẵn của tác nhân (đã `held`), và `item_settings` theo công thức: `p = default_list_price_vnd`; `p_pre = ⌊0,9p⌋₁₀₀₀`; `f = ⌊0,6p⌋₁₀₀₀`; `cap_pre = ⌊0,5 × daily_cook_capacity / số món của quán⌋`; `golden_hour_enabled = true` (điều kiện an toàn do BR-04/BR-05 kiểm tra theo `hold_policy`). Người mua "Minh" của giám khảo **không** thuộc 40 tác nhân và không có đơn sẵn. (3) Đặt cookie phiên (httpOnly). (4) Hiển thị hướng dẫn 3 bước.
 - **Ngoại lệ:** quá tải → báo "thử lại sau ít phút". Đặt lại chỉ xóa dữ liệu **của phiên hiện tại**.
 - **Output:** `session_id` (trong cookie), trạng thái đồng hồ.
 - **Hậu điều kiện:** phiên cô lập hoàn toàn với phiên khác.
@@ -335,11 +337,11 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 - **Kích hoạt:** bấm "Sang giai đoạn tiếp" hoặc chọn một giai đoạn phía sau.
 - **Luồng chính:** (1) Lấy khóa phiên (luật 7). (2) Chạy lần lượt từng giai đoạn/bước bị đi qua (mục 2.2), theo thứ tự thời gian; sau mỗi giai đoạn cập nhật `sim_now`, `phase`, `step`. (3) Nếu **đang ở hoặc vừa bước vào** P1/P4/P6 mà M01 còn quyết định chưa có (định nghĩa ở luật 4) và không có `approvals` phù hợp → dừng, trả `status = "stopped"` (luật 4). (4) Trả danh sách việc đã chạy và thông báo mới.
 - **Ngoại lệ:** một việc lỗi → dừng tại giai đoạn cuối cùng đã hoàn tất (mỗi giai đoạn một transaction), trả `JOB_FAILED` (500) kèm `phase_reached`.
-- **Cờ đang tua:** đầu lời gọi, trong một transaction khóa độc quyền dòng phiên, kiểm tra `from_phase/from_step` rồi đặt `advancing = true`, `advancing_since = giờ thật`; mỗi giai đoạn sau đó (transaction riêng) kiểm tra lại đúng giai đoạn nó chờ; cuối lời gọi (kể cả khi lỗi) đặt `advancing = false`. Trong lúc `advancing = true`, mọi thao tác ghi khác và lời gọi tua khác nhận `PHASE_NOT_ALLOWED`. Cờ cũ hơn 2 phút (tiến trình chết) được coi là hết hiệu lực và tự xóa.
+- **Cờ đang tua:** đầu lời gọi, trong một transaction khóa độc quyền dòng phiên, kiểm tra `from_phase/from_step` rồi đặt `advancing = true`, `advancing_since = giờ thật`; mỗi giai đoạn sau đó (transaction riêng) kiểm tra lại đúng giai đoạn nó chờ; cuối lời gọi (kể cả khi lỗi) đặt `advancing = false`. Trong lúc `advancing = true`, mọi thao tác ghi khác và lời gọi tua khác nhận `PHASE_NOT_ALLOWED`. `advancing_since` được làm mới sau **mỗi** giai đoạn hoàn tất (nhịp tim); cờ không được làm mới quá 2 phút (tiến trình chết) mới được coi là hết hiệu lực và tự xóa.
 - **Quy tắc:** chỉ đi tới.
 
 #### UC-M01 · Cập nhật tồn nguyên liệu bằng câu nói
-- **Tiền điều kiện:** P0 hoặc P1.
+- **Tiền điều kiện:** P0 hoặc P1; ở P3 chỉ cho quán không có đơn nguyên liệu trong chu kỳ (nhập lượng tự mua — BR-15, BR-23).
 - **Input:** câu nói, ví dụ "còn 2 ký sườn, 5 ký gạo, trứng còn 30 quả".
 - **Luồng chính:** (1) H phân tích → bản nháp `[{tên gốc, ingredient_id, số lượng, đơn vị gốc}]` + các mục chưa khớp. (2) Hiển thị bản nháp để quán sửa. (3) Quán bấm xác nhận. (4) Dịch vụ kho đưa tồn về đúng số đã xác nhận, lý do `manual_adjust`: **giảm** → trừ dần các lô theo FEFO; **tăng** → tạo một lô mới với `received_date` = ngày mô phỏng hiện tại, hạn theo BR-16, `total_cost_vnd = ⌊lượng tăng × price_per_pack_vnd / pack_size⌋` theo bậc 1 của chào hàng có **giá rẻ nhất trên một đơn vị gốc** (price_per_pack_vnd / pack_size) cho nguyên liệu đó.
 - **Ngoại lệ:** tên không khớp danh mục → hỏi chọn; đơn vị không quy đổi được → hỏi lại; LLM lỗi → bộ phân tích dự phòng (có nhãn); số âm → từ chối.
@@ -352,7 +354,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 - **Ngoại lệ:** vi phạm BR-01 → từ chối, nêu trường lỗi. Đổi giá không ảnh hưởng suất đã đặt (giữ giá tại lúc đặt).
 
 #### UC-M03 · Xem & xác nhận nhu cầu nguyên liệu (D)
-- **Tiền điều kiện:** P1 (sau UC-S01).
+- **Tiền điều kiện:** P1 (sau UC-S01b).
 - **Input hệ thống:** suất đặt trước đã khóa ngày T; dự báo khách vãng lai và đặt trong ngày; BOM; tồn còn hạn tại T; mức phục vụ α.
 - **Luồng chính:** (1) Hiển thị theo nguyên liệu: `nhu cầu tối thiểu`, `nhu cầu đề xuất (theo α)`, `tồn còn hạn`, `cần mua`. (2) Quán có thể đổi α hoặc sửa số cần mua. (3) Quán chọn một trong hai: **xác nhận cả danh sách và tham gia gom đơn** (ghi `need_confirmed` cho mọi dòng trong một transaction) hoặc **tự mua riêng theo đề xuất**; lựa chọn ghi vào `groupbuy_participation`.
 - **Ngoại lệ:** số xác nhận < nhu cầu tối thiểu → từ chối (BR-13). **Cảnh báo** (không chặn) khi: Σ_{j cần lạnh} (tồn + cần mua) × `storage_g_per_unit` > `cold_storage_g`; hoặc chi phí mua riêng ước tính (T2a **không chia hạn mức**, vì hạn mức chỉ tính lúc 20:00) > `ingredient_budget_vnd` của quán. α chọn **một giá trị cho cả quán**.
@@ -366,8 +368,8 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 #### UC-M05 · Duyệt kế hoạch nấu (B)
 - **Tiền điều kiện:** P4.
 - **Input hệ thống:** suất đặt trước đã khóa `Lᵢ`; kịch bản nhu cầu vãng lai; tồn nguyên liệu; sức nấu; giá; chi phí nguyên liệu/suất.
-- **Luồng chính:** (1) Hiển thị đề xuất `cᵢ` cho từng món kèm: suất đặt trước, khoảng dự báo vãng lai (P10–P90), dư kỳ vọng, lãi kỳ vọng. (2) Quán sửa (trong giới hạn) và duyệt **cả kế hoạch một lần** (mọi món của quán trong một lời gọi, một transaction). (3) Dịch vụ kiểm tra **đồng thời**: `Lᵢ ≤ cᵢ ≤ Lᵢ + P90(Wᵢ)` với mọi i, `Σᵢ BOMᵢⱼ·cᵢ ≤ Inv_j(T)` với mọi j, `Σᵢ cᵢ ≤ daily_cook_capacity`; đạt thì trừ nguyên liệu theo FEFO (`Σ BOM × c`), ghi suất đã nấu cho mọi món; không đạt thì không ghi gì và chỉ ra ràng buộc bị vi phạm. Không có duyệt từng món riêng lẻ.
-- **Ngoại lệ:** sửa `cᵢ < Lᵢ` → từ chối; thiếu nguyên liệu → từ chối, chỉ ra nguyên liệu thiếu; solver `INFEASIBLE` — không thể xảy ra khi BR-07, BR-09, BR-13, BR-15, BR-23 được giữ (vì `cᵢ = Lᵢ` luôn là nghiệm); nếu xảy ra thì là lỗi hệ thống → ghi log, báo lỗi, không ghi dữ liệu.
+- **Luồng chính:** (1) Hiển thị đề xuất `cᵢ` cho từng món kèm: suất đặt trước, khoảng dự báo vãng lai (P10–P90), dư kỳ vọng, lãi kỳ vọng. (2) Quán sửa (trong giới hạn) và duyệt **cả kế hoạch một lần** (mọi món của quán trong một lời gọi, một transaction). (3) Dịch vụ kiểm tra **đồng thời**: `Lᵢ ≤ c_Lᵢ ≤ Lᵢ + P90(W_Lᵢ)` và `0 ≤ c_Dᵢ ≤ P90(W_Dᵢ)` với mọi i, `Σᵢ BOMᵢⱼ·(c_Lᵢ + c_Dᵢ) ≤ Inv_j(T)` với mọi j, `Σᵢ (c_Lᵢ + c_Dᵢ) ≤ daily_cook_capacity`; đạt thì nấu **mẻ trưa** ngay (trừ nguyên liệu FEFO `Σ BOM × c_L`, ghi `cooked` mẻ trưa), mẻ chiều được giữ chỗ nguyên liệu và tự nấu lúc 16:00 (UC-S09); không đạt thì không ghi gì và chỉ ra ràng buộc bị vi phạm. Không có duyệt từng món riêng lẻ.
+- **Ngoại lệ:** sửa `c_Lᵢ < Lᵢ` → từ chối; thiếu nguyên liệu → từ chối, chỉ ra nguyên liệu thiếu; solver `INFEASIBLE` — không thể xảy ra khi BR-07, BR-09, BR-13, BR-15, BR-23 được giữ (vì `cᵢ = Lᵢ` luôn là nghiệm); nếu xảy ra thì là lỗi hệ thống → ghi log, báo lỗi, không ghi dữ liệu.
 - **Quy tắc:** BR-06, BR-09, BR-16, BR-24.
 
 #### UC-M06 · Xác nhận người mua lấy suất
@@ -378,11 +380,11 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 #### UC-M07 · Báo số suất đang có (A)
 - **Tiền điều kiện:** P6.
 - **Input:** câu nói "cơm sườn còn 14, bì chả còn 6"; hệ thống hiển thị kèm **số dự kiến** theo sổ sách.
-- **Luồng chính:** H phân tích → bản nháp → quán xác nhận → ghi `stock_checkpoints`. Số báo là **số suất đang có tại quán**, gồm cả suất của ưu đãi giờ vàng chưa lấy; vì vậy `expected_on_hand = free_stock + open_preorders + open_gh` và sau khi ghi, `free_stock = số báo − open_preorders − open_gh` (chênh lệch ghi thành `count_adjust`). T4 chạy lại với tồn tự do mới (UC-M08) **chỉ cho món chưa có ưu đãi đang hoạt động**; món đã đăng giữ nguyên đề xuất `published` (số suất đã đăng không đổi, phần chênh lệch nằm ở tồn tự do).
+- **Luồng chính:** H phân tích → bản nháp → quán xác nhận → ghi `stock_checkpoints`. Số báo là **số suất mẻ chiều đang có tại quán** (mẻ trưa đã hết hạn giữ lúc 16:00), gồm cả suất của ưu đãi giờ vàng chưa lấy; vì vậy `expected_on_hand = free_stock + open_preorders + open_gh` và sau khi ghi, `free_stock = số báo − open_preorders − open_gh` (chênh lệch ghi thành `count_adjust`). T4 chạy lại với tồn tự do mới (UC-M08) **chỉ cho món chưa có ưu đãi đang hoạt động**; món đã đăng giữ nguyên đề xuất `published` (số suất đã đăng không đổi, phần chênh lệch nằm ở tồn tự do).
 - **Ngoại lệ:** số báo < `open_preorders + open_gh` → `COUNT_BELOW_RESERVED`, yêu cầu kiểm lại.
 
 #### UC-M08 · Duyệt & đăng giờ vàng (A)
-- **Tiền điều kiện:** P6, có đề xuất (UC-M07 xong hoặc dùng số dự kiến); món **đủ điều kiện giờ vàng theo BR-04** (`golden_hour_enabled = true`, `last_safe_sale_time > 18:00`, `⌊0,8p⌋₁₀₀₀ ≥ f`).
+- **Tiền điều kiện:** P6, có đề xuất (UC-M07 xong hoặc dùng số dự kiến); món **đủ điều kiện giờ vàng theo BR-04** (`golden_hour_enabled = true`, `window_end > 18:00`, `⌊0,8p⌋₁₀₀₀ ≥ f`).
 - **Luồng chính:** (1) Hiển thị cho từng món: tồn tự do R, phương án đề xuất (k suất, giá g), 2–3 phương án khác và "không mở", với doanh thu kỳ vọng và số suất bỏ kỳ vọng. (2) Quán chọn/sửa k (0 ≤ k ≤ R) và g (trong tập BR-02). (3) Tick xác nhận an toàn thực phẩm. (4) Đăng → `golden_hour_offers` `published`; k suất chuyển từ tồn tự do sang ưu đãi.
 - **Ngoại lệ:** g ngoài tập cho phép (`INVALID_PRICE_LEVEL`), k > R (`QTY_EXCEEDS_STOCK`), chưa tick an toàn (`SAFETY_NOT_ATTESTED`) → từ chối. Mỗi lần quán báo lại số suất (UC-M07), T4 **chạy lại** và tạo `rec_id` mới cho các món chưa có ưu đãi đang hoạt động; đăng bằng `rec_id` cũ → `STALE_RECOMMENDATION`. Chọn **"Không mở"** (API `…/recommendations/{rec_id}/decline`) → không tạo ưu đãi, ghi `decision = declined`; đăng thành công → `decision = published`.
 - **Hủy ưu đãi (quán):** chỉ hủy được ưu đãi **trong P6** (trước khi khung giờ vàng mở); hủy → ghi `gh_return` = `qty_remaining` (nếu > 0), đặt `qty_remaining = 0`, đề xuất của ưu đãi đó chuyển `superseded` và **T4 chạy lại** cho món đó (đề xuất mới `pending`) — muốn đăng lại thì đăng theo đề xuất mới. Vì giờ vàng chỉ mở từ 18:00 (P7), lúc hủy chưa thể có nhóm đặt giữ nào.
@@ -397,7 +399,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 - **Input:** câu nói, ví dụ "Tuần này ăn trưa khoảng 35k một bữa, không cay, đừng lặp món, gần cổng B".
 - **Luồng chính:** (1) H → intent (ngân sách/bữa, ràng buộc, sở thích, ngày). Thiếu ngân sách → hỏi lại 1 câu. (2) Xác định các ngày còn đặt được (trước giờ khóa của từng ngày), tối đa 5 ngày làm việc. (3) G → điểm phù hợp từng món ứng viên. (4) T → gói bữa (mục 7.8). (5) Hiển thị gói, mỗi ngày kèm lý do và giá. (6) Người mua xác nhận → tạo suất đặt trước `held` (trừ sức chứa nguyên tử), thanh toán mô phỏng.
 - **Ngoại lệ:** ngày không có món hợp lệ → để trống ngày đó, nêu lý do; **mọi ngày đều trống** → không cho xác nhận (`EMPTY_PLAN`), gợi ý nới ngân sách/ràng buộc; xác nhận là **tất cả hoặc không**: nếu bất kỳ ngày nào đã đổi giá, hết sức chứa, đã qua giờ khóa (`sim_now ≥ ngày đó − 1 ngày, 19:00`), hoặc người mua đã có suất cho ngày đó (BR-26) → `PROPOSAL_CONFLICT` kèm `conflicts[{date, reason}]`, không ghi gì, người mua đề xuất lại; gửi trùng → idempotency (BR-25).
-- **Quy tắc:** BR-07, BR-08, BR-12, BR-17, BR-18.
+- **Quy tắc:** BR-07, BR-08, BR-12, BR-17, BR-18, BR-25, BR-26.
 
 #### UC-B02 · Sửa/hủy suất trước giờ khóa
 - Chỉ khi `sim_now < ngày phục vụ − 1 ngày, 19:00`. Hủy → `cancelled`, trả sức chứa.
@@ -436,7 +438,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 | UC-S06 | vào P8, sau khi mô phỏng 20:00–21:00 | Theo thứ tự: (1) hết hạn mọi nhóm `held`, trả dòng về ưu đãi; (2) đóng ưu đãi (`closed`), ghi `gh_return` = `qty_remaining` (ưu đãi → tồn tự do), đặt `qty_remaining = 0`; (3) ghi `day_close` **tạm** (`provisional`, số bỏ = `free_stock` theo sổ); chạy so sánh mô phỏng. Số bỏ chính thức được chốt khi quán đối soát (UC-M09); (4) với quán do tác nhân điều khiển (M02–M08), tự đối soát ngay: ghi `stock_checkpoints` (`source = agent`, số báo = `free_stock`), sự kiện `discard`, `day_close` → `final`. **Không** ghi vào bảng tham chiếu `sales_history` (mục 8.1) | BR-20 |
 | UC-S07 | vào P3 và vào P4 | Tác nhân người mua đặt trong ngày cho khoảng 20:00–06:00 (vào P3) và 06:00–10:00 (vào P4), qua dịch vụ UC-B03 (mục 10.4) | BR-07, BR-09, BR-26 |
 | UC-S08 | vào P4 | Đóng đặt trong ngày; tính `kappa_vnd`; chạy T3 cho mọi quán; tác nhân quán duyệt kế hoạch | BR-06, BR-24 |
-| UC-S09 | vào P6 | Chạy T4 cho mọi món đủ điều kiện của mọi quán; tác nhân quán đăng theo đề xuất | BR-04 |
+| UC-S09 | vào P6 (16:00) | Theo thứ tự: (1) bỏ phần mẻ trưa còn lại (hết thời hạn giữ, `discard` mẻ trưa); (2) nấu mẻ chiều theo kế hoạch đã duyệt (trừ nguyên liệu FEFO, `cooked` mẻ chiều); (3) chạy T4 cho mọi món đủ điều kiện, với R = tồn tự do **mẻ chiều**; tác nhân quán đăng theo đề xuất | BR-04, BR-20, BR-27 |
 | UC-S10 | vào P7 và mỗi bước giờ, vào P8 | Mở các ưu đãi đã đăng lúc 18:00; mỗi bước: khách vãng lai, khách giờ vàng của tác nhân, lấy món, hết hạn giữ chỗ (luật 5 mục 2.2) | BR-05, BR-11 |
 
 ---
@@ -677,7 +679,7 @@ Mọi mô-đun trả kèm: `run_id`, `module`, `model_version`, `status`, `laten
 ### 7.5. D1, D2, SG — Dự báo và sinh kịch bản
 
 **D1 — Nhu cầu vãng lai cả ngày**
-- **Mục tiêu dự báo:** nhu cầu vãng lai cả ngày T của món i theo giá niêm yết. **Xử lý dữ liệu bị chặn (hết hàng):** bỏ ngày hết hàng sẽ làm mất đúng những ngày nhu cầu cao và kéo dự báo thấp xuống, nên **không** bỏ. Ngày hết hàng có ghi `stockout_hour` h; nhãn được **ước lượng lại** `ceil(sold / Σ_{h' < h} share[h'])` (tỉ lệ nhu cầu theo giờ của loại món), giới hạn trên `3 × sold`, gắn cờ `label_imputed = true`. Ngày không hết hàng dùng nguyên số bán. Đây là ước lượng có giả định (phân bổ theo giờ ổn định), được ghi trong giới hạn.
+- **Mục tiêu dự báo:** nhu cầu vãng lai cả ngày T của món i theo giá niêm yết. **Xử lý dữ liệu bị chặn (hết hàng):** bỏ ngày hết hàng sẽ làm mất đúng những ngày nhu cầu cao và kéo dự báo thấp xuống, nên **không** bỏ. Ước lượng lại **theo từng mẻ**: mẻ hết hàng ở giờ h thì nhu cầu của mẻ = `ceil(sold_mẻ × Σ_{h' ∈ mẻ} share[h'] / Σ_{h' ∈ mẻ, h' < h} share[h'])` (tỉ lệ nhu cầu theo giờ của loại món), giới hạn trên `3 × sold_mẻ`; nhãn ngày = tổng hai mẻ, gắn cờ `label_imputed = true`. Ngày không hết hàng dùng nguyên số bán. Đây là ước lượng có giả định (phân bổ theo giờ ổn định), được ghi trong giới hạn.
 - **Thời điểm dữ liệu:** dự báo chạy lúc T−1 19:00, khi ngày T−1 chưa kết thúc ⇒ chỉ dùng dữ liệu **đến hết T−2**. Kế hoạch nấu lúc 10:00 dùng **cùng** dự báo này (một mô hình, một chân trời, không lệch giữa lúc huấn luyện và lúc dùng).
 - **Đặc trưng:** `merchant_id, item_id, category` (phân loại); `dow, is_weekend, is_holiday, rain_forecast` (dự báo mưa **có tại T−1 19:00**, không dùng mưa thực tế của ngày T); `list_price`; `lag_2, lag_7, lag_14`; `rmean_7, rmean_28, rstd_7` (cửa sổ kết thúc ở T−2); `stockout_rate_14`; `preorder_locked_T` (số suất đặt trước đã khóa — biết tại 19:00).
 - **Mô hình:** CatBoost `MultiQuantile:alpha=0.1,0.5,0.75,0.9`, huấn luyện chung cho mọi quán; chia dữ liệu theo thời gian (train 70% · val 15% · test 15%, không xáo trộn).
@@ -687,7 +689,7 @@ Mọi mô-đun trả kèm: `run_id`, `module`, `model_version`, `status`, `laten
 
 **D2 — Đặt trong ngày:** `νᵢ = trung bình số suất đặt trong ngày của 7 ngày T−8…T−2`; phân phối `Poisson(νᵢ)`; phân vị lưu vào `forecasts` (target `preorder_same_day`).
 
-**SG — Sinh kịch bản:** với mỗi món và mỗi đại lượng, lấy S = 200 mẫu `u ~ U(0,1)` từ một luồng ngẫu nhiên riêng, seed = blake2b(seed phiên, item_id, tên đại lượng) — hàm băm ổn định, không dùng `hash()` của Python (bị xáo ngẫu nhiên mỗi tiến trình, sẽ phá INV-12) — để giữ đúng giả định độc lập giữa các món, nội suy tuyến tính hàm phân vị qua các điểm (0,1→P10), (0,5→P50), (0,75→P75), (0,9→P90); đuôi dưới tuyến tính từ (0→max(0, P10 − (P50 − P10))) và đuôi trên từ (1→P90 + (P90 − P50)); làm tròn, cắt ≥ 0. Giả định các món độc lập (ghi rõ là giới hạn).
+**SG — Sinh kịch bản:** với mỗi món và mỗi đại lượng, lấy S = 200 mẫu `u ~ U(0,1)` từ một luồng ngẫu nhiên riêng, seed = blake2b(seed phiên, item_id, tên đại lượng) — hàm băm ổn định, không dùng `hash()` của Python (bị xáo ngẫu nhiên mỗi tiến trình, sẽ phá INV-12), nhờ đó các món độc lập với nhau, nội suy tuyến tính hàm phân vị qua các điểm (0,1→P10), (0,5→P50), (0,75→P75), (0,9→P90); đuôi dưới tuyến tính từ (0→max(0, P10 − (P50 − P10))) và đuôi trên từ (1→P90 + (P90 − P50)); làm tròn, cắt ≥ 0. Giả định các món độc lập (ghi rõ là giới hạn).
 
 **Tỉ lệ theo giờ:** từ lịch sử, mỗi danh mục có tỉ lệ nhu cầu theo giờ `share[h]`, h = 10…20, Σ = 1. Ký hiệu `ρ₁ = Σ share[16..17]`, `ρ₂ = Σ share[18..20]`.
 
@@ -736,10 +738,11 @@ Mục tiêu: **min Σₘ Costₘ**.
 
 Tính chất (lý do không có lỗi logic):
 - **Luôn có nghiệm:** lấy nghiệm ghép từ các nghiệm T2a của quán tham gia; (4) thỏa vì mỗi nghiệm T2a nằm trong hạn mức và `Σ quota ≤ avail`. Nếu tổng số gói của một (s, j) vượt cận trên `UB_sj` (chỉ xảy ra khi avail vô hạn, do mỗi quán làm tròn lên một gói tối thiểu riêng), bớt các gói thừa xuống đúng `UB_sj` — vẫn ≥ `min_sjK` và vẫn đủ nhu cầu (vì `UB_sj ≥ Σₘ ⌈need_mj / pack_sj⌉`). Tổng số gói ≥ từng phần nên vẫn đạt bậc ≥ bậc của từng quán; giá theo bậc không tăng nên chi phí của mỗi quán ≤ `Cₘ`. Vậy (7) không làm bài toán vô nghiệm.
-- **Không ai thiệt:** (7) là ràng buộc cứng → `saving_m = Cₘ − Costₘ ≥ 0`, so với mua riêng trong phần hàng được chia công bằng.
+- **Không ai thiệt:** (7) là ràng buộc cứng → `saving_m = Cₘ − Costₘ ≥ 0`, so với mua riêng **theo bảng giá có trong hệ thống** (nhà cung cấp + chợ lẻ tham chiếu) trong phần hàng được chia công bằng — không phải so với mọi mối quen bên ngoài của quán (khi triển khai, quán nhập được giá tham chiếu của mối quen để so).
+- **Không mua thừa nguyên liệu dễ hỏng:** với nguyên liệu `shelf_life_days ≤ 2`, mỗi quán nhận tối đa `need_mj + pack_sj − 1` (chỉ phần làm tròn gói), để bậc giá không khuyến khích mua thừa rồi bỏ.
 - **Không có số lẻ:** mọi đại lượng là số nguyên (gói, VND) → chi phí từng quán cộng lại **đúng bằng** tổng tiền trả nhà cung cấp, không phải làm tròn.
 - **Dự phòng:** vượt giới hạn hoặc lỗi solver → `fallback_standalone`: mỗi quán dùng nghiệm T2a (luôn hợp lệ vì nằm trong hạn mức).
-- **Nghiệm tái lập được:** sau khi có tổng chi phí tối thiểu `C*`, giải lần hai với ràng buộc `Σₘ Costₘ ≤ C*` và mục tiêu **tối đa hóa tiết kiệm nhỏ nhất** `min_m (Cₘ − Costₘ)`. Hai quán giống hệt nhau vẫn có thể hoán đổi phân bổ (nghiệm không nhất thiết duy nhất), nhưng mọi bài toán CP-SAT chạy với `num_workers = 1`, `random_seed = seed phiên` và giới hạn **thời gian tất định** (`max_deterministic_time`: T2a = 2 mỗi quán, T2 lần một = 10, T2 lần hai = 5, T3 = 5, T5 = 3), nên cùng input luôn cho cùng nghiệm (INV-12).
+- **Nghiệm tái lập được:** sau khi có tổng chi phí tối thiểu `C*`, giải lần hai với ràng buộc `Σₘ Costₘ ≤ C*` và mục tiêu **tối đa hóa tiết kiệm nhỏ nhất** `min_m (Cₘ − Costₘ)`. Hai quán giống hệt nhau vẫn có thể hoán đổi phân bổ (nghiệm không nhất thiết duy nhất), nhưng mọi bài toán CP-SAT chạy với `num_workers = 1`, `random_seed = seed phiên` và giới hạn **thời gian tất định** (`max_deterministic_time`: T2a = 2 mỗi quán, T2 lần một = 10, T2 lần hai = 5, T3 lần một = 5, T3 lần hai = 5, T5 = 3; lần giải thứ hai của T2/T3 hết giới hạn → giữ nghiệm lần một), nên cùng input luôn cho cùng nghiệm (INV-12).
 
 **Output:**
 ```json
@@ -755,20 +758,20 @@ Tính chất (lý do không có lỗi logic):
 
 ### 7.7. T3 — Kế hoạch nấu (B)
 
-Biến: `cᵢ` (suất nấu, nguyên); với mỗi kịch bản s: `xᵢˢ` (bán vãng lai), `vᵢˢ` (bán giờ vàng), `wᵢˢ` (bỏ đi).
-Dữ liệu: `Lᵢ`; kịch bản vãng lai `Wᵢˢ`; kịch bản nhu cầu giờ vàng `Gᵢˢ` (mục 10.3, ở mức giá mặc định `ḡᵢ = ⌊0,7pᵢ⌋` nếu hợp lệ, ngược lại mức hợp lệ cao nhất); chi phí nguyên liệu/suất `κᵢ` (giá vốn bình quân các lô dùng được); trọng số chống lãng phí `λᵢ = 0,5·κᵢ`; **giá trị thu hồi** của một suất bán giờ vàng `σᵢ = min(ḡᵢ, κᵢ)` (món không đủ điều kiện giờ vàng theo BR-04: `Gᵢˢ = 0` và σᵢ không dùng).
+Biến: `c_Lᵢ` (mẻ trưa), `c_Dᵢ` (mẻ chiều), số nguyên; với mỗi kịch bản s: `x_Lᵢˢ`, `x_Dᵢˢ` (bán vãng lai mẻ trưa/chiều), `vᵢˢ` (bán giờ vàng), `w_Lᵢˢ`, `w_Dᵢˢ` (bỏ đi).
+Dữ liệu: `Lᵢ` (suất đặt trước, lấy từ mẻ trưa); kịch bản vãng lai `Wᵢˢ` tách theo mẻ: `W_Lᵢˢ = round(ρ_L·Wᵢˢ)`, `W_Dᵢˢ = Wᵢˢ − W_Lᵢˢ` với `ρ_L = Σ share[10..15]`; `P90(W_Lᵢ) = round(ρ_L·p90)`, `P90(W_Dᵢ) = p90 − P90(W_Lᵢ)`; kịch bản nhu cầu giờ vàng `Gᵢˢ` (mục 10.3, ở mức giá mặc định `ḡᵢ = ⌊0,7pᵢ⌋` nếu hợp lệ, ngược lại mức hợp lệ cao nhất); chi phí nguyên liệu/suất `κᵢ`; trọng số chống lãng phí `λᵢ = 0,5·κᵢ`; **giá trị thu hồi** của một suất bán giờ vàng `σᵢ = min(ḡᵢ, κᵢ)` (món không đủ điều kiện giờ vàng theo BR-04: `Gᵢˢ = 0`).
 
 ```
-max  (1/S) Σₛ Σᵢ [ pᵢ·xᵢˢ + σᵢ·vᵢˢ − λᵢ·wᵢˢ ]  −  Σᵢ κᵢ·cᵢ      (doanh thu đặt trước là hằng số, không ảnh hưởng nghiệm)
-s.t. Lᵢ ≤ cᵢ ≤ Lᵢ + P90(Wᵢ)                          (BR-06)
-     xᵢˢ ≤ cᵢ − Lᵢ ,  xᵢˢ ≤ Wᵢˢ
-     vᵢˢ ≤ cᵢ − Lᵢ − xᵢˢ ,  vᵢˢ ≤ Gᵢˢ
-     wᵢˢ = cᵢ − Lᵢ − xᵢˢ − vᵢˢ
-     Σᵢ BOMᵢⱼ·cᵢ ≤ Inv_j(T)  (tại 10:00, đã gồm hàng giao lúc 06:00)   ∀ j
-     Σᵢ cᵢ ≤ sức nấu tối đa/ngày
+max  (1/S) Σₛ Σᵢ [ pᵢ·(x_Lᵢˢ + x_Dᵢˢ) + σᵢ·vᵢˢ − λᵢ·(w_Lᵢˢ + w_Dᵢˢ) ]  −  Σᵢ κᵢ·(c_Lᵢ + c_Dᵢ)
+s.t. Lᵢ ≤ c_Lᵢ ≤ Lᵢ + P90(W_Lᵢ) ,   0 ≤ c_Dᵢ ≤ P90(W_Dᵢ)            (BR-06)
+     x_Lᵢˢ ≤ c_Lᵢ − Lᵢ ,  x_Lᵢˢ ≤ W_Lᵢˢ ,  w_Lᵢˢ = c_Lᵢ − Lᵢ − x_Lᵢˢ     (mẻ trưa: dư bị bỏ lúc 16:00)
+     x_Dᵢˢ ≤ c_Dᵢ ,  x_Dᵢˢ ≤ W_Dᵢˢ
+     vᵢˢ ≤ c_Dᵢ − x_Dᵢˢ ,  vᵢˢ ≤ Gᵢˢ ,  w_Dᵢˢ = c_Dᵢ − x_Dᵢˢ − vᵢˢ        (mẻ chiều: dư xả giờ vàng)
+     Σᵢ BOMᵢⱼ·(c_Lᵢ + c_Dᵢ) ≤ Inv_j(T)  (tại 10:00; nguyên liệu mẻ chiều được giữ chỗ, xuất kho lúc 16:00)   ∀ j
+     Σᵢ (c_Lᵢ + c_Dᵢ) ≤ sức nấu tối đa/ngày
 ```
-**Phá hòa:** sau khi có giá trị tối ưu O*, giải lần hai cực tiểu `Σᵢ cᵢ` với ràng buộc mục tiêu ≥ O* (khi `σᵢ = κᵢ`, suất chỉ để bán giờ vàng có giá trị đúng 0, nên phải chọn lượng nấu nhỏ nhất). Vì `pᵢ > σᵢ`, solver luôn ưu tiên bán vãng lai trước giờ vàng. Vì `σᵢ ≤ κᵢ`, một suất nấu thêm **chỉ để bán giờ vàng** không bao giờ có lãi (σᵢ − κᵢ ≤ 0): giờ vàng chỉ làm giảm rủi ro khi nấu cho khách vãng lai, không khuyến khích nấu dư (BR-06). Nghiệm luôn tồn tại khi BR-07, BR-09, BR-13, BR-15, BR-23 được giữ (`cᵢ = Lᵢ` là nghiệm hợp lệ).
-**Output:** `{item_id, locked_preorders, walk_p10, walk_p50, walk_p90, recommended_qty, expected_walk_sales, expected_gh_sales, expected_waste, expected_profit_vnd}` + `solver_status`.
+(Doanh thu đặt trước là hằng số, không ảnh hưởng nghiệm.) **Phá hòa:** sau khi có giá trị tối ưu O*, giải lần hai cực tiểu `Σᵢ (c_Lᵢ + c_Dᵢ)` với ràng buộc mục tiêu ≥ O*. Vì `pᵢ > σᵢ`, solver luôn ưu tiên bán vãng lai trước giờ vàng. Vì `σᵢ ≤ κᵢ`, một suất nấu thêm **chỉ để bán giờ vàng** không bao giờ có lãi: giờ vàng chỉ làm giảm rủi ro khi nấu mẻ chiều cho khách vãng lai, không khuyến khích nấu dư (BR-06). Nghiệm luôn tồn tại khi BR-07, BR-09, BR-13, BR-15, BR-23 được giữ (`c_Lᵢ = Lᵢ, c_Dᵢ = 0` là nghiệm hợp lệ).
+**Output:** `{item_id, locked_preorders, walk_p10, walk_p50, walk_p90, recommended_lunch_qty, recommended_dinner_qty, expected_walk_sales, expected_gh_sales, expected_waste, expected_profit_vnd}` + `solver_status`.
 
 ### 7.8. T5 — Gói bữa trưa
 
@@ -788,7 +791,7 @@ Hòa (so sánh điểm sau khi làm tròn 6 chữ số thập phân) → tổng 
 
 **T4 (16:00, cho từng món đủ điều kiện giờ vàng — BR-04)**
 
-Dữ liệu: tồn tự do `R` (sau khi quán báo); kịch bản vãng lai cả ngày `Wˢ` → sau 16:00: `W₁ˢ = round(ρ₁·Wˢ)` (16–18 giờ), `W₂ˢ = round(ρ₂·Wˢ)` (18 giờ → hết khung giờ vàng; nếu `last_safe_sale_time` < 21:00 thì ρ₂ chỉ cộng các giờ trong khung); mức giá hợp lệ `ℓ ∈ Λ` (BR-02); nhu cầu giờ vàng `Gˢ(ℓ)`; tỉ lệ chuyển kênh `θ(ℓ)` (người lẽ ra mua giá gốc trong 18–21 giờ chuyển sang mua giờ vàng — đo lường ăn mòn).
+Dữ liệu: tồn tự do **mẻ chiều** `R` (sau khi quán báo; tối đa `c_D` đã duyệt — BR-27); kịch bản vãng lai cả ngày `Wˢ` → sau 16:00: `W₁ˢ = round(ρ₁·Wˢ)` (16–18 giờ), `W₂ˢ = round(ρ₂·Wˢ)` (18 giờ → hết khung giờ vàng; nếu `window_end` < 21:00 thì ρ₂ chỉ cộng các giờ trong khung); mức giá hợp lệ `ℓ ∈ Λ` (BR-02); nhu cầu giờ vàng `Gˢ(ℓ)`; tỉ lệ chuyển kênh `θ(ℓ)` (người lẽ ra mua giá gốc trong 18–21 giờ chuyển sang mua giờ vàng — đo lường ăn mòn).
 
 Với mỗi phương án (k, ℓ), k = 0…R:
 ```
@@ -815,7 +818,7 @@ Chi phí nấu đã chi (chi phí chìm) nên không đưa vào. Không gian nh�
 |---|---|
 | Phân vị trên mẫu nguyên | `Quantile_α` = phương pháp *inverted CDF*: giá trị nhỏ nhất x sao cho tỉ lệ mẫu ≤ x là ≥ α; kết quả là số nguyên. |
 | `round()` | Làm tròn nửa lên (0,5 → 1). |
-| `P90(Wᵢ)` trong BR-06/T3 | = `forecasts.p90` của món i, target `walk_in`, ngày T. |
+| `P90(W_Lᵢ)`, `P90(W_Dᵢ)` trong BR-06/T3 | `P90(W_Lᵢ) = round(ρ_L × forecasts.p90)`, `P90(W_Dᵢ) = forecasts.p90 − P90(W_Lᵢ)` (target `walk_in`, ngày T). |
 | `κᵢ` | `Σⱼ BOMᵢⱼ × đơn giá bình quân gia quyền theo lượng của các lô j còn hạn tại 10:00`, làm tròn xuống VND. Tính **một lần** khi vào P4 (trước khi trừ nguyên liệu), lưu ở `cook_plans.kappa_vnd`; T3 và T4 đều đọc giá trị này. Nguyên liệu j không còn lô nào: dùng đơn giá trên một đơn vị gốc của bậc 1 ở chào hàng rẻ nhất (cùng quy tắc UC-M01). |
 | Giá giảm | `⌊x⌋₁₀₀₀` = làm tròn xuống bội số 1.000 VND. |
 | So sánh điểm thực | Làm tròn 6 chữ số thập phân trước khi so sánh/hòa. |
@@ -830,6 +833,7 @@ Chi phí nấu đã chi (chi phí chìm) nên không đưa vào. Không gian nh�
 |---|---|---|
 | **Tham chiếu** | Toàn cục, chỉ đọc; **toàn bộ vùng này là dữ liệu giả lập** (các bảng gốc `clusters`, `merchants`, `calendar_features` có cờ `is_synthetic = true`) | `clusters, merchants, menu_items, ingredients, recipes, suppliers, supplier_offers, supplier_price_tiers, calendar_features, hourly_profiles, sales_history, synthetic_buyers, gh_demand_params, model_registry` |
 | **Sự thật ẩn** | Chỉ Trình mô phỏng đọc | `sim_truth_demand` |
+| **Toàn cục, ghi được** | Không thuộc phiên nào | `session_creations` |
 | **Theo phiên** | Mỗi bảng có `session_id`, mọi truy vấn lọc theo phiên | các bảng còn lại |
 
 Trong demo, kết quả đóng ngày chỉ ghi vào `day_close` của phiên, **không** chép vào `sales_history` (toàn cục), để các phiên không ảnh hưởng nhau. Khi MoMo triển khai thật, dữ liệu đóng ngày được nạp vào lịch sử bán qua `SalesHistorySource` — đó là vòng phản hồi "dữ liệu ngày T → dự báo ngày T+1".
@@ -903,7 +907,7 @@ erDiagram
 | cold_storage_g | int | > 0 | Sức chứa lạnh quy đổi gram |
 | ingredient_budget_vnd | int | > 0 | Ngân sách nhập hàng/ngày (chỉ để cảnh báo) |
 | walk_distance_m | int | ≥ 0 | Khoảng cách đi bộ từ điểm mốc của cụm |
-| default_auto_standalone | bool | mặc định true | Giá trị khởi tạo cho `merchant_settings.auto_standalone_if_unconfirmed` |
+| default_auto_standalone | bool | mặc định false | Giá trị khởi tạo cho `merchant_settings.auto_standalone_if_unconfirmed` |
 | is_synthetic | bool | = true | |
 
 **`menu_items`**
@@ -917,7 +921,7 @@ erDiagram
 | is_vegetarian | bool | null = chưa rõ | |
 | allergens | JSON (mảng text) | null = chưa rõ; giá trị ∈ danh mục cố định | |
 | default_list_price_vnd | int | > 0 | Giá niêm yết mặc định |
-| last_safe_sale_time | time | ≤ close_time | Giờ bán an toàn cuối cùng |
+
 | bom_cost_ref_vnd | int | > 0 | Giá vốn nguyên liệu tham chiếu (từ BOM × giá tham chiếu) |
 | category | text | enum như merchants.category | Mặc định = loại hình của quán; dùng cho cold start và `hourly_profiles` |
 
@@ -976,7 +980,7 @@ erDiagram
 | qty_sold | int | ≥ 0 | Số bán quan sát |
 | qty_available | int | null = không ghi | Lượng có thể bán của kênh |
 | stockout | bool | | Hết hàng trước giờ đóng (walk_in) |
-| stockout_hour | int | null hoặc 10–20 | Giờ hết hàng (dùng ước lượng lại nhãn) |
+| stockout_hour_lunch, stockout_hour_dinner | int | null hoặc 10–15 / 16–20 | Giờ hết hàng của từng mẻ (dùng ước lượng lại nhãn) |
 | unit_price_vnd | int | > 0 | |
 | source | text | {synthetic_generator} | Demo không ghi bảng này; khi MoMo triển khai, dữ liệu thật đi vào qua `SalesHistorySource` |
 
@@ -1111,8 +1115,9 @@ erDiagram
 | locked_preorders | int | ≥ 0 | L |
 | kappa_vnd | int | ≥ 0 | κᵢ (mục 7.10) |
 | walk_p10, walk_p50, walk_p90 | int | sao chép từ forecasts | Hiển thị và kiểm tra BR-06 trong cùng dòng |
-| recommended_qty | int | L ≤ rec ≤ L + walk_p90 | BR-06 |
-| approved_qty | int | null hoặc L ≤ approved ≤ L + P90 | |
+| recommended_lunch_qty, recommended_dinner_qty | int | theo BR-06 (từng mẻ) | Đề xuất T3 |
+| approved_lunch_qty, approved_dinner_qty | int | null hoặc theo BR-06 | Đã duyệt |
+| dinner_cooked_qty | int | null đến 16:00 | Số thực nấu mẻ chiều (= đã duyệt; số quán báo lớn hơn → BR-27) |
 | status | text | {recommended, approved} | BR-24 |
 | approved_by | text | {merchant, auto_agent} | |
 | expected_walk_sales, expected_gh_sales, expected_waste | int | ≥ 0 | Kỳ vọng mô phỏng (output T3) |
@@ -1126,6 +1131,7 @@ erDiagram
 | event_id | uuid | PK | |
 | merchant_id, item_id, service_date | | | |
 | type | text | {cooked, preorder_pickup, no_show_return, walk_in_sale, gh_allocate, gh_return, gh_pickup, count_adjust, discard} | |
+| batch | text | {lunch, dinner} | Mẻ của suất. Suất đặt trước, không đến lấy: mẻ trưa; giờ vàng: mẻ chiều; `discard` mẻ trưa ghi lúc 16:00 với lý do hết thời hạn giữ |
 | qty | int | > 0 (riêng count_adjust có dấu và ≠ 0) | Sự kiện chỉ được ghi khi số lượng khác 0 (ví dụ không ghi `gh_return` khi `qty_remaining = 0`, không ghi `discard` khi quán báo còn 0) |
 | ref_id | text | | Id đối tượng liên quan: suất, nhóm đặt giữ, ưu đãi (uuid) hoặc kế hoạch nấu (`merchant_id:item_id:service_date`) |
 | sim_at | timestamptz | | |
@@ -1147,7 +1153,7 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | price_vnd | int | ∈ Λ, ≥ f | BR-02 |
 | price_level | text | {L80, L70, L60} | Mức giá (khóa conv/θ — mục 10.3) |
 | list_price_vnd | int | snapshot p | Tính tiết kiệm |
-| window_start, window_end | timestamptz | khung **nửa mở** `[18:00, window_end)`, `window_end = min(21:00, last_safe_sale_time)` | BR-05: thấy và đặt giữ được khi `window_start ≤ sim_now < window_end` |
+| window_start, window_end | timestamptz | khung **nửa mở** `[18:00, window_end)`, `window_end = min(21:00, 16:00 + max_hold_hours)` (BR-05) | BR-05: thấy và đặt giữ được khi `window_start ≤ sim_now < window_end` |
 | safety_attested | bool | = true | BR-19 |
 | published_by | text | {merchant, auto_agent} | |
 | status | text | {published, sold_out, cancelled, closed} | |
@@ -1162,6 +1168,7 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | picked_up_by | text | null, merchant, auto_agent | Ai xác nhận lấy món |
 | hold_expires_at | timestamptz | = min(đặt + 30′, min window_end các dòng) | BR-11 |
 | total_vnd | int | = Σ dòng | |
+| payment_status | text | {simulated_paid, simulated_refunded} | BR-28 |
 | is_channel_switch | bool | mặc định false | Tác nhân là khách vãng lai chuyển kênh (mục 10.3); dùng tính tỉ lệ chuyển kênh |
 | pickup_code | text | unique trong phiên | |
 | idempotency_key | text | unique trong phiên | BR-12 |
@@ -1177,7 +1184,8 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | Cột | Kiểu | Ý nghĩa |
 |---|---|---|
 | item_id, service_date | PK | |
-| cooked | int | Suất đã nấu |
+| cooked_lunch, cooked_dinner | int | Suất đã nấu theo mẻ |
+| discarded_lunch, discarded_dinner | int | Bỏ đi theo mẻ (lúc 16:00 và lúc đóng ngày); `discarded` = tổng |
 | preorder_picked, no_show | int | |
 | walk_in_sold | int | Bán vãng lai (giá niêm yết) |
 | gh_sold | int | Bán giờ vàng (đặt giữ đã lấy) |
@@ -1189,8 +1197,8 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | baseline_ingredient_cost_vnd | int | Cùng cách tính trên **bản sao bóng** của lô đầu ngày T cộng lô mua theo T2a của cách làm thông thường (mục 10.5) |
 | gross_profit_vnd | int | Tổng doanh thu − giá vốn |
 | baseline_discarded, baseline_gross_profit_vnd | int | Kết quả cách làm thông thường (mô phỏng, mục 10.5) |
-| walk_in_lost | int | ≥ 0 | `TrueWalk − walk_in_sold − gh_switched` (khách chuyển kênh đã mua giờ vàng **không** tính là bị lỡ) |
-| baseline_walk_in_lost | int | ≥ 0 | `TrueWalk − số suất baseline bán cho **khách vãng lai thật**` (khách từ suất đặt trước quy đổi được tính riêng, không trừ vào đây) |
+| walk_in_lost | int | ≥ 0. `TrueWalk − walk_in_sold − gh_switched` (khách chuyển kênh đã mua giờ vàng **không** tính là bị lỡ) |
+| baseline_walk_in_lost | int | ≥ 0. `TrueWalk − số suất baseline bán cho **khách vãng lai thật**` (khách từ suất đặt trước quy đổi được tính riêng, không trừ vào đây) |
 
 **`idempotency_records`**: (`session_id`, `key`) PK, `endpoint`, `request_hash`, `response_json`, `http_status`, `created_at`. Lưu kết quả lần đầu của mọi POST ghi dữ liệu (BR-25).
 
@@ -1213,12 +1221,12 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | | GET | `/merchant/items`, `/merchant/items/{id}/settings`, `/merchant/settings` | Xem cài đặt món và quán | M02 |
 | | PATCH | `/merchant/items/{id}/settings`, `/merchant/settings` | Sửa cài đặt (chỉ ở P0) | M02 |
 | | GET | `/merchant/groupbuy/needs?alpha=` | Nhu cầu nguyên liệu ngày T, tính lại (chỉ đọc) theo α ∈ {0,5; 0,75; 0,9} để xem trước | M03 |
-| | POST | `/merchant/groupbuy/needs/confirm` | `{choice: groupbuy | standalone, alpha, needs?: [{ingredient_id, need_confirmed}], idempotency_key}` — server tính lại `need_recommended` theo α đã chọn và lưu; `needs` bỏ trống ⇒ `need_confirmed = need_recommended` | M03 |
+| | POST | `/merchant/groupbuy/needs/confirm` | `{choice: groupbuy hoặc standalone, alpha, needs?: [{ingredient_id, need_confirmed}], idempotency_key}` — server tính lại `need_recommended` theo α đã chọn và lưu; `needs` bỏ trống ⇒ `need_confirmed = need_recommended` | M03 |
 | | GET | `/merchant/ingredients` | Tồn nguyên liệu hiện tại theo lô + danh mục nguyên liệu (cho bộ chọn khi khớp tên) | M01 |
 | | GET | `/merchant/stock-expected` | Số suất dự kiến theo sổ (`free_stock + open_preorders + open_gh`) từng món | M07, M09 |
 | | GET | `/merchant/groupbuy/result` | Phân bổ, tiết kiệm | M04 |
 | | GET | `/merchant/cook-plan` | Đề xuất kế hoạch nấu | M05 |
-| | POST | `/merchant/cook-plan/approve` | `{items:[{item_id, approved_qty}], idempotency_key}` — duyệt **toàn bộ** kế hoạch của quán trong một transaction | M05 |
+| | POST | `/merchant/cook-plan/approve` | `{items:[{item_id, lunch_qty, dinner_qty}], idempotency_key}` — duyệt **toàn bộ** kế hoạch của quán trong một transaction | M05 |
 | | POST | `/merchant/pickups/confirm` | `{pickup_code}` | M06 |
 | | POST | `/merchant/stock-checkpoints` | Báo suất đang có (`context`: 16h / cuối ngày) | M07, M09 |
 | | GET | `/merchant/golden-hour/recommendations` | Đề xuất | M08 |
@@ -1250,7 +1258,7 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | `NOT_FOUND` | 404 | Id không tồn tại trong phiên, hoặc không thuộc M01/Minh (kể cả id từ trước khi đặt lại phiên) |
 | `SESSION_NOT_FOUND` | 401 | Không có hoặc hết hạn cookie phiên |
 | `SERVICE_STARTING` | 503 | `/ready` chưa sẵn sàng (đang nạp mô hình) |
-| `RATE_LIMITED` | 429 | Quá 60 yêu cầu/phút của một phiên (giới hạn riêng cho LLM là 6 lời gọi/phút — vượt mức đó **không** lỗi mà chuyển bộ phân tích dự phòng) |
+| `RATE_LIMITED` | 429 | Quá 60 yêu cầu **ghi hoặc gọi AI**/phút của một phiên (các yêu cầu GET, kể cả `GET /clock` thăm dò mỗi 5 giây, không bị tính) (giới hạn riêng cho LLM là 6 lời gọi/phút — vượt mức đó **không** lỗi mà chuyển bộ phân tích dự phòng) |
 | `OVERLOADED` | 503 | Không tạo được phiên mới do quá tải |
 | `PHASE_NOT_ALLOWED` | 409 | Thao tác không được phép ở giai đoạn hiện tại, `from_phase` lệch khi tua, hoặc phiên đang tua (`advancing`) |
 | `LOCKED` | 409 | Đối tượng đã chuyển trạng thái (đã khóa, đã duyệt, đã chốt) |
@@ -1271,6 +1279,7 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | `INVALID_PRICE_LEVEL` | 422 | Giá giờ vàng không thuộc Λ (Λ đã loại các mức < f, nên không cần mã riêng cho giá sàn) |
 | `QTY_EXCEEDS_STOCK` | 422 | Đăng giờ vàng với k > tồn tự do |
 | `OFFER_CLOSED` | 409 | Đặt giữ vào ưu đãi đã đóng/hủy |
+| `HOLD_LIMIT` | 409 | Người mua đã có 2 nhóm đặt giữ đang hiệu lực (BR-28) |
 | `DUPLICATE_DAY` | 409 | Người mua đã có suất bữa trưa cho ngày đó (BR-26) |
 | `SAFETY_NOT_ATTESTED` | 422 | Đăng giờ vàng chưa tick an toàn (BR-19) |
 | `NEED_BELOW_MIN` | 422 | Nhu cầu xác nhận < nhu cầu tối thiểu (BR-13) |
@@ -1295,7 +1304,7 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | `POST /sessions/reset` | mọi giai đoạn, trừ khi đang tua |
 | `POST /clock/advance` | P0 → P7c |
 | `POST /merchant/nl/parse` | theo `context`: ingredient_stock ở P0–P1; afternoon_16h ở P6; end_of_day ở P8 |
-| `POST /merchant/ingredients/adjust` | P0–P1 |
+| `POST /merchant/ingredients/adjust` | P0–P1; P3 chỉ cho quán không có đơn nguyên liệu (BR-23) |
 | `GET /merchant/items`, `GET /merchant/items/{id}/settings`, `GET /merchant/settings` | mọi giai đoạn |
 | `PATCH /merchant/items/{id}/settings`, `PATCH /merchant/settings` | P0 |
 | `GET /health`, `GET /ready` | không cần phiên |
@@ -1354,9 +1363,9 @@ Tất cả có nhãn `is_synthetic = true`; tên quán/nhà cung cấp là tên 
 TrueWalk(i, t) ~ NegBin(mean = μᵢ · dow(t) · rain(t) · trendᵢ(t) · price_effect(pᵢ), dispersion = rᵢ)
 ```
 - `μᵢ`: mức nền theo món; `dow`: hệ số theo thứ (ví dụ T7–CN thấp hơn quanh trường); `rain`: ngày mưa ×0,85; `price_effect = (p/p_ref)^(−1,2)` với `p_ref = default_list_price_vnd`. Nhu cầu ẩn sinh sẵn ở `p_ref`; nếu quán đổi giá trong phiên, Trình mô phỏng điều chỉnh lúc dùng: hệ số `φ = (p/p_ref)^(−1,2)`; φ ≤ 1 → `Binomial(nhu cầu, φ)`, φ > 1 → nhu cầu + `Poisson(nhu cầu × (φ − 1))`, theo luồng ngẫu nhiên của phiên.
-- Khách vãng lai chỉ mua món i trong `[10:00, last_safe_sale_time)`; sau giờ đó món không bán (kể cả giá gốc) và phần còn lại bị bỏ khi đóng ngày.
+- Khách vãng lai mua từ **mẻ đang còn hạn**: trước 16:00 từ mẻ trưa, từ 16:00 từ mẻ chiều; khách đến khi mẻ tương ứng đã hết hàng hoặc hết hạn giữ thì bị lỡ (không chuyển sang mẻ khác).
 - Phân bổ theo giờ bằng `hourly_profiles` (đa thức).
-- **Lịch sử quan sát** (cách làm cũ trong 120 ngày): quán nấu theo **cảm nhận không phụ thuộc số bán quan sát** (tránh vòng xoáy giảm dần): `lượng nấu = ceil(E[TrueWalk] × u)`, `u ~ U(1,0; 1,3)` theo luồng ngẫu nhiên riêng; `observed = min(TrueWalk, lượng nấu)`; `stockout = TrueWalk > lượng nấu` và `stockout_hour` = giờ lượt mua thứ `lượng nấu` xảy ra. Đặt trước chỉ xuất hiện từ ngày −60 (khi "ra mắt" B, giả lập).
+- **Lịch sử quan sát** (cách làm cũ trong 120 ngày): quán nấu theo **cảm nhận không phụ thuộc số bán quan sát** (tránh vòng xoáy giảm dần): mỗi mẻ `lượng nấu_mẻ = ceil(E[TrueWalk_mẻ] × u)`, `u ~ U(1,0; 1,3)` theo luồng ngẫu nhiên riêng; `observed_mẻ = min(TrueWalk_mẻ, lượng nấu_mẻ)`; `stockout` và `stockout_hour_lunch` / `stockout_hour_dinner` = giờ lượt mua cuối cùng của mẻ hết hàng. Đặt trước chỉ xuất hiện từ ngày −60 (khi "ra mắt" B, giả lập).
 - **Mưa:** `calendar_features.rain` (thực tế, chỉ Trình mô phỏng dùng) và `rain_forecast` = `rain` bị đảo ngược với xác suất 0,2 (luồng ngẫu nhiên riêng) — dự báo chỉ được dùng `rain_forecast`.
 - **Đổi giá trong phiên:** dữ liệu lịch sử chỉ có giá `p_ref`, nên khi quán đổi giá (UC-M02), mọi phân vị dự báo vãng lai được nhân thêm `φ = (p/p_ref)^(−1,2)` (cùng giả định độ co giãn với Trình mô phỏng, làm tròn xuống), ghi chú "điều chỉnh theo giá, giả định".
 - Dự báo chỉ huấn luyện trên dữ liệu quan sát; `sim_truth_demand` không bao giờ vào đặc trưng.
@@ -1389,11 +1398,18 @@ Tất cả là **tham số giả định**; khi triển khai thật, MoMo ước
 ### 10.5. So sánh mô phỏng: "cách làm thông thường"
 
 Trên **cùng** nhu cầu ẩn của ngày T, Trình mô phỏng chạy chính sách cơ sở, cho từng quán:
-- **Lượng nấu** món i: `ceil(1,1 × trung bình tổng bán quan sát mọi kênh của món i, 7 ngày T−8…T−2)`, giới hạn bởi sức nấu (nếu vượt: nhân tỉ lệ, làm tròn xuống, phần còn thiếu chia cho các món có phần lẻ lớn nhất; hòa → `item_id` nhỏ hơn).
+- **Lượng nấu** món i, chia hai mẻ như hệ thống: mẻ trưa `ceil(m × ρ_L × 1,1)`, mẻ chiều `ceil(m × (1 − ρ_L) × 1,1)` với `m` = trung bình tổng bán quan sát mọi kênh của món i trong 7 ngày T−8…T−2; mẻ trưa còn dư bị bỏ lúc 16:00 như hệ thống; giới hạn bởi sức nấu (nếu vượt: nhân tỉ lệ, làm tròn xuống, phần còn thiếu chia cho các món có phần lẻ lớn nhất; hòa → `item_id` nhỏ hơn).
 - **Nguyên liệu:** mua `max(0, Σᵢ BOMᵢⱼ × lượng nấu − tồn còn hạn)` theo nghiệm T2a (mua riêng, cùng hạn mức). Giá vốn từng món tính bằng FEFO trên **bản sao bóng** của lô đầu ngày T + lô mua của baseline, cùng thứ tự và quy tắc làm tròn như thế giới có hệ thống (BR-16), ghi vào `baseline_ingredient_cost_vnd`.
 - **Luồng ngẫu nhiên:** mọi lần rút ngẫu nhiên của Trình mô phỏng được khóa theo **khóa nghiệp vụ** (seed phiên, quán, món, giờ, tên đại lượng), không theo UUID, để INV-12 đúng.
 - **Khách:** khách vãng lai theo `sim_truth_demand`; trong mỗi giờ, **khách vãng lai thật được phục vụ trước**, sau đó đến khách quy đổi từ suất đặt trước; mỗi suất đặt trước của ngày T **có lượt đến lấy** trong thế giới có hệ thống (dùng **cùng** lượt rút `p_pickup`; suất của giám khảo tính là có đến) trở thành **một khách vãng lai** đến trong khung lấy món 11:00–13:30 (chia đều số nguyên cho các giờ 11, 12, 13, phần dư cho giờ sớm nhất), mua giá niêm yết nếu còn; khách giờ vàng "mới" không tồn tại (không có giảm giá).
 - **Không giờ vàng:** phần còn lại lúc đóng ngày bị bỏ. So sánh: suất bỏ đi, lãi gộp, chi phí nguyên liệu, tiền người mua bỏ ra. Hiển thị với nhãn **"kết quả mô phỏng, không phải số liệu thực tế"**. Đây là cơ sở của North Star (mục 1.4).
+
+### 10.5b. Độ bền của kết quả (tránh "tự chứng minh")
+
+- Trình mô phỏng **không** dùng đúng tham số mà bộ tối ưu giả định: mỗi phiên rút `conv`, `θ`, `β` thật từ giá trị giả định nhân hệ số `U(0,7; 1,3)` (luồng ngẫu nhiên của phiên), nên bộ tối ưu phải ra quyết định khi tham số của nó **sai lệch** so với "thực tế" mô phỏng.
+- Báo cáo đánh giá (tài liệu, slide) dùng **≥ 30 seed**: trung vị, khoảng (min–max) và **% số ngày hệ thống thua** cách làm thông thường; kèm độ nhạy theo hệ số nấu của cách làm thông thường ∈ {1,0; 1,1; 1,2; 1,3}.
+- Giám khảo có thể bấm "Phiên với seed ngẫu nhiên" (UC-C01) thay vì seed mặc định.
+- Tỉ lệ chuyển kênh θ và mức chuyển đổi conv là **giả định**; giá trị thật phải đo bằng thử nghiệm A/B khi MoMo triển khai.
 
 ### 10.6. Chỉ số theo dõi (hiển thị cho quán và trong slide, đều là mô phỏng)
 
@@ -1406,7 +1422,8 @@ Trên **cùng** nhu cầu ẩn của ngày T, Trình mô phỏng chạy chính s
 | | Tiết kiệm gom đơn | Σ saving_vnd |
 | | Lãi gộp so với cách cũ | gross_profit_vnd − baseline_gross_profit_vnd |
 | Người mua | Tiền tiết kiệm | Σ (p − giá trả) × qty |
-| Rủi ro ăn mòn | Tỉ lệ chuyển kênh | gh_switched / gh_sold |
+| Rủi ro ăn mòn | Tỉ lệ chuyển kênh | gh_switched / gh_sold — trong demo chỉ phản ánh giả định θ (mục 10.5b), **không** phải bằng chứng kiểm soát ăn mòn |
+| Quán | Lãng phí nguyên liệu | Σ `cost_vnd` của movement `expired` (VND) |
 | AI | Sai số dự báo trên tập test | MAE, WAPE so với baseline (đo một lần, ghi trong tài liệu) |
 
 ---
@@ -1440,9 +1457,9 @@ Trên **cùng** nhu cầu ẩn của ngày T, Trình mô phỏng chạy chính s
 | INV-03 | Σ suất đặt trước theo (món, ngày), trừ trạng thái `cancelled`, ≤ `cap_pre`. | Test + truy vấn kiểm toán |
 | INV-04 | Không có suất đặt trước `held` cho ngày T khi `sim_now ≥ T−1 19:00`. | Test chuyển giai đoạn |
 | INV-05 | `saving_vnd ≥ 0` với mọi quán tham gia; Σ cost phân bổ = Σ line_cost; tổng số gói mua từ mỗi chào hàng ≤ `avail_sj`. | Kiểm tra sau solver |
-| INV-06 | Cân bằng suất mỗi món, **từ khi duyệt kế hoạch nấu (T 10:00) trở đi**: **cooked + Σ count_adjust = preorder_picked + walk_in_sold + gh_sold + discarded + open_preorders + open_gh + free_stock**, trong đó `open_preorders` = suất đặt trước `locked` chưa lấy, `open_gh` = `qty_remaining` + suất đang `held` của ưu đãi, `free_stock` ≥ 0. Sau đối soát cuối ngày (UC-M09): `open_preorders = open_gh = 0`, `free_stock = 0` và `discarded` = số dư quán báo. | Test cân bằng sau mỗi giai đoạn |
-| INV-07 | `L ≤ cooked ≤ L + P90(W)` cho mọi món (BR-06). | Test kế hoạch nấu |
-| INV-08 | Mọi ưu đãi: `price ≥ f`, `price ∈ Λ`, `window_end ≤ last_safe_sale_time`, `qty_total ≤ tồn tự do lúc đăng`. | Validator dịch vụ + test |
+| INV-06 | Cân bằng suất **theo từng (món, mẻ)**, **từ khi mẻ đó được nấu** trở đi: **cooked + Σ count_adjust = preorder_picked + walk_in_sold + gh_sold + discarded + open_preorders + open_gh + free_stock**, trong đó `open_preorders` = suất đặt trước `locked` chưa lấy, `open_gh` = `qty_remaining` + suất đang `held` của ưu đãi, `free_stock` ≥ 0. Sau đối soát cuối ngày (UC-M09): `open_preorders = open_gh = 0`, `free_stock = 0` và `discarded` = số dư quán báo. | Test cân bằng sau mỗi giai đoạn |
+| INV-07 | Mọi món: `L ≤ c_L ≤ L + P90(W_L)` và `0 ≤ c_D ≤ P90(W_D)` (BR-06); suất mẻ trưa không bán sau 16:00; giờ vàng chỉ chứa suất mẻ chiều (BR-27). | Test kế hoạch nấu, test sổ suất |
+| INV-08 | Mọi ưu đãi: `price ≥ f`, `price ∈ Λ`, `window_end ≤ 16:00 + max_hold_hours`, `qty_total ≤ tồn tự do mẻ chiều lúc đăng`, và chỉ chứa suất mẻ chiều (BR-27). | Validator dịch vụ + test |
 | INV-09 | Không gợi ý món vi phạm ràng buộc cứng của người mua (kể cả `null`). | Test bộ lọc với dữ liệu biên |
 | INV-10 | Dự báo chỉ dùng dữ liệu bán `≤ T−2`, các trường lịch cố định (thứ, ngày lễ), `rain_forecast` và số suất đã khóa lúc 19:00; không đặc trưng nào tham chiếu `sim_truth_demand` hay `calendar_features.rain`. | Test rò rỉ + kiểm tra import mã nguồn |
 | INV-11 | Dữ liệu phiên A không đọc/ghi được từ phiên B. | Test cô lập phiên |
@@ -1489,7 +1506,10 @@ Ghi chú về INV-06: suất `no_show` rời `open_preorders` và quay lại `fr
 2. Giả định các món độc lập về nhu cầu; một lần quyết định nấu mỗi ngày; một khung giờ vàng.
 3. Tham số giờ vàng (`conv`, `θ`) là giả định; cần MoMo ước lượng từ dữ liệu thật.
 4. Không có giao diện nhà cung cấp, không có thanh toán thật, không giao hàng đến người mua (người mua tự đến lấy).
-5. Mỗi phiên chỉ mô phỏng **một ngày T**; gói bữa trưa các ngày sau T được lưu nhưng không mô phỏng.
+5. Mỗi phiên chỉ mô phỏng **một ngày T**; gói bữa trưa các ngày sau T được lưu nhưng không mô phỏng. Vòng phản hồi "dữ liệu ngày T → dự báo ngày T+1" là **thiết kế, chưa trình diễn** trong demo.
+9. Mẻ chiều được quyết định lúc 10:00; chưa điều chỉnh lại lúc 15:30 theo số bán buổi chiều (cải tiến khi triển khai: dự báo có điều kiện theo giờ).
+10. Mô-đun H dùng được với **bất kỳ** LLM có structured output; khi triển khai, MoMo có thể thay bằng mô hình của mình để dữ liệu người dùng (kể cả thông tin dị ứng) không ra khỏi hạ tầng MoMo. "Vay vốn nhập hàng" là **tầm nhìn**, chưa có cơ chế trong thiết kế này.
+11. Quán có 4 điểm chạm mỗi ngày (P1, P4, P6, P8); mỗi điểm có phương án mặc định do AI đề xuất để duyệt **một chạm**.
 6. T4 dùng kịch bản nhu cầu cả ngày nhân tỉ lệ theo giờ, chưa cập nhật theo số đã bán đến 16:00 (cải tiến sau: dự báo có điều kiện theo giờ).
 7. "Không quán nào thiệt" được so với mua riêng **trong phần hàng chia theo tỉ lệ nhu cầu** khi nhà cung cấp có giới hạn hàng.
 8. Nhãn của ngày hết hàng là **ước lượng lại** theo tỉ lệ giờ (D1), không phải nhu cầu quan sát được.
@@ -1499,7 +1519,9 @@ Ghi chú về INV-06: suất `no_show` rời `open_preorders` và quay lại `fr
 | Trước | Nay | Lý do |
 |---|---|---|
 | "Giá giờ vàng không thấp hơn giá đặt trước" | Bỏ ràng buộc này (BR-03) | Đặt trước là bữa trưa, giờ vàng là bữa tối; giữ ràng buộc sẽ làm giờ vàng mất ý nghĩa. Ăn mòn được kiểm soát bằng BR-05 và phương án mặc định T4 (đã tính θ), và được đo (mục 10.6). |
-| Giờ vàng 17:00–21:00 | 18:00–21:00 | Mở muộn để giảm ăn mòn bán giá gốc. |
+| Giờ vàng 17:00–21:00 | 18:00–21:00, chỉ cho suất mẻ chiều | Giảm ăn mòn chủ yếu nhờ **giới hạn số suất** (T4 đã tính θ) và chỉ xả hàng dư; khung giờ có thể tinh chỉnh khi có dữ liệu thật. |
+| Nấu một lần lúc 10:00, bán giờ vàng buổi tối | Hai mẻ (10:00, 16:00), thời hạn giữ do hệ thống quy định, giờ vàng chỉ cho mẻ chiều | An toàn thực phẩm: không bán buổi tối đồ nấu từ sáng. |
+| Mặc định tự mua riêng khi quán chưa xác nhận | Mặc định **không** tự đặt hàng, gửi danh sách đi chợ | AI không tự hành động thay quán (Q5). |
 | Đặt trước trong ngày trước 10:00 | Mở từ T−1 20:00 đến T 10:00 | Chỉ nhận đặt khi đã biết nguyên liệu mua cho ngày T (BR-09). |
 | Khóa gói tuần không rõ giờ | Khóa từng ngày lúc T−1 19:00 | Để gom đơn (20:00) dùng được số đã khóa. |
 | North Star "suất ăn được giải cứu" | "Suất ăn không bị bỏ đi" so với cách làm thông thường | Bản cũ giảm khi dự báo tốt hơn. |
@@ -1520,7 +1542,7 @@ Quyết định của nhóm: **hosting miễn phí** (chấp nhận rủi ro) v�
 | RAM | Toàn bộ ứng dụng (FastAPI + mô hình) chạy được trong **≤ 512 MB**. Không dùng PyTorch lúc chạy: E5-small chạy bằng **ONNX Runtime** (bản lượng tử hóa int8), embedding món tính sẵn lúc build và lưu file `.npy`. CatBoost nạp từ file `.cbm`. |
 | Ngủ / khởi động lạnh | Ứng dụng nạp mô hình một lần khi khởi động; `/ready` chỉ trả 200 khi đã nạp xong. Giao diện hiển thị "Đang khởi động máy chủ (~30–60 giây)" khi `/ready` chưa sẵn sàng. Một dịch vụ ping miễn phí gọi `/health` định kỳ (≤ 10 phút/lần) để hạn chế ngủ. Ping không thay đổi sản phẩm nên không vi phạm quy định cấm cập nhật sau hạn nộp. |
 | Đĩa tạm thời | Ổ đĩa của container có thể bị xóa khi khởi động lại → **dữ liệu phiên lưu ở PostgreSQL bên ngoài** (gói miễn phí của nhà cung cấp Postgres có lưu trữ bền vững). Mô hình và dữ liệu tham chiếu nằm trong image. |
-| CPU yếu | Giới hạn solver tính bằng **thời gian tất định** của CP-SAT (`max_deterministic_time`: T2a = 2 mỗi quán, T2 lần một = 10, T2 lần hai = 5, T3 = 5, T5 = 3 đơn vị) để kết quả tái lập được (INV-12). Thêm một bộ canh **giờ thật 30 s** chỉ để kích hoạt dự phòng (`solver_status = TIMEOUT_WALL`): T2 → `fallback_standalone`; T3 → đề xuất `cᵢ = Lᵢ + P50(Wᵢ)`; nếu thiếu nguyên liệu/sức nấu thì giảm dần phần `P50(Wᵢ)` của các món, **không bao giờ dưới `Lᵢ`** (`cᵢ = Lᵢ` luôn khả thi); T5 → gán tham lam theo điểm. Lần giải thứ hai của T2 (tối đa hóa tiết kiệm nhỏ nhất) hết giới hạn → giữ nghiệm lần một. T4, T6 là duyệt toàn bộ nên luôn nhanh. |
+| CPU yếu | Giới hạn solver tính bằng **thời gian tất định** của CP-SAT (`max_deterministic_time`: T2a = 2 mỗi quán, T2 lần một = 10, T2 lần hai = 5, T3 lần một = 5, T3 lần hai = 5, T5 = 3 đơn vị) để kết quả tái lập được (INV-12). Thêm một bộ canh **giờ thật 30 s** chỉ để kích hoạt dự phòng (`solver_status = TIMEOUT_WALL`): T2 → `fallback_standalone`; T3 → đề xuất `cᵢ = Lᵢ + P50(Wᵢ)`; nếu thiếu nguyên liệu/sức nấu thì giảm dần phần `P50(Wᵢ)` của các món, **không bao giờ dưới `Lᵢ`** (`cᵢ = Lᵢ` luôn khả thi); T5 → gán tham lam theo điểm. Lần giải thứ hai của T2 (tối đa hóa tiết kiệm nhỏ nhất) hết giới hạn → giữ nghiệm lần một. T4, T6 là duyệt toàn bộ nên luôn nhanh. |
 | Mã nguồn | Không dùng nền tảng mà mã nguồn của app hiển thị công khai trong thời gian thi (thể lệ cấm chia sẻ mã nguồn cho đội khác). |
 
 ### 16.2. Lựa chọn nền tảng (xác minh khi tạo tài khoản)

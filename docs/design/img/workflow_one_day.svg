@@ -91,12 +91,12 @@
 <text x="478.0" y="233" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">→ lô nguyên liệu</text>
 <rect x="540.0" y="190" width="100" height="66" rx="8" fill="#fff" stroke="#168674" stroke-width="1.6"/>
 <text x="590.0" y="207" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Tối ưu kế hoạch nấu</text>
-<text x="590.0" y="220" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">suất đã khóa +</text>
-<text x="590.0" y="233" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">kịch bản vãng lai</text>
+<text x="590.0" y="220" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">2 mẻ: trưa + chiều</text>
+<text x="590.0" y="233" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">(không nấu dư)</text>
 <circle cx="631.0" cy="247" r="7" fill="#D97706"/><text x="631.0" y="250" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">T</text><circle cx="615.0" cy="247" r="7" fill="#2563EB"/><text x="615.0" y="250" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">D</text>
 <rect x="540.0" y="326" width="100" height="66" rx="8" fill="#fff" stroke="#168674" stroke-width="1.6"/>
-<text x="590.0" y="343" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Duyệt kế hoạch nấu</text>
-<text x="590.0" y="356" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">→ trừ nguyên liệu</text>
+<text x="590.0" y="343" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Duyệt kế hoạch</text>
+<text x="590.0" y="356" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">→ nấu mẻ trưa</text>
 <rect x="652.0" y="62" width="100" height="66" rx="8" fill="#fff" stroke="#168674" stroke-width="1.6"/>
 <text x="702.0" y="79" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Đến lấy suất trưa</text>
 <text x="702.0" y="92" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">bằng mã lấy món</text>
@@ -106,12 +106,12 @@
 <text x="702.0" y="369" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">trả về tồn</text>
 <rect x="764.0" y="190" width="100" height="66" rx="8" fill="#fff" stroke="#A50064" stroke-width="1.6"/>
 <text x="814.0" y="207" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Tối ưu giờ vàng</text>
-<text x="814.0" y="220" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">số suất k, giá g</text>
-<text x="814.0" y="233" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">(g ≥ giá sàn)</text>
+<text x="814.0" y="220" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">chỉ suất mẻ chiều</text>
+<text x="814.0" y="233" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">số suất k, giá g</text>
 <circle cx="855.0" cy="247" r="7" fill="#D97706"/><text x="855.0" y="250" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">T</text><circle cx="839.0" cy="247" r="7" fill="#2563EB"/><text x="839.0" y="250" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">D</text>
 <rect x="764.0" y="326" width="100" height="66" rx="8" fill="#fff" stroke="#A50064" stroke-width="1.6"/>
-<text x="814.0" y="343" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Báo suất đang có</text>
-<text x="814.0" y="356" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">→ chọn phương án</text>
+<text x="814.0" y="343" font-size="9.8" font-weight="800" fill="#1F1A24" text-anchor="middle">Nấu mẻ chiều 16:00</text>
+<text x="814.0" y="356" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">báo suất → chọn</text>
 <text x="814.0" y="369" font-size="9.4" font-weight="400" fill="#5E5866" text-anchor="middle">→ đăng giờ vàng</text>
 <circle cx="855.0" cy="383" r="7" fill="#A50064"/><text x="855.0" y="386" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">H</text>
 <rect x="876.0" y="62" width="100" height="66" rx="8" fill="#fff" stroke="#A50064" stroke-width="1.6"/>
