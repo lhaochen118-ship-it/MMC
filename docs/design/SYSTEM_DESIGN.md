@@ -241,8 +241,8 @@ flowchart TB
 | Frontend | React, Vite, TypeScript, Tailwind CSS, TanStack Query |
 | Backend | FastAPI, Pydantic, SQLAlchemy, Alembic |
 | Cơ sở dữ liệu | PostgreSQL (SQLite cho chạy cục bộ) |
-| Hiểu tiếng Việt | LLM có structured output (nhà cung cấp chốt theo API key) + bộ phân tích luật dự phòng |
-| Gợi ý | `intfloat/multilingual-e5-small` (Sentence Transformers), cosine trên NumPy |
+| Hiểu tiếng Việt | Gemini (structured output, mục 16.3) + bộ phân tích luật dự phòng |
+| Gợi ý | `intfloat/multilingual-e5-small`: lúc chạy dùng ONNX Runtime int8 (mục 16.1), embedding món tính sẵn lúc build; cosine trên NumPy |
 | Dự báo | CatBoost (MultiQuantile), baseline trung bình trượt |
 | Tối ưu | Google OR-Tools CP-SAT |
 | Triển khai | Một Docker image (frontend build tĩnh + FastAPI), HTTPS |
@@ -1281,3 +1281,33 @@ Ghi chú về INV-06: suất `no_show` rời `open_preorders` và quay lại `fr
 | Dự báo dùng lag 1 ngày | Dữ liệu đến T−2 | Lúc 19:00 ngày T−1 chưa có số bán của T−1. |
 | Đặt giữ từng món riêng | Nhóm đặt giữ (combo) tất cả hoặc không, một mã lấy món | Tránh giữ dở dang khi 2 người chọn 2 món. |
 | Suất giờ vàng tính theo giá giờ vàng khi lập kế hoạch nấu | Tính theo giá trị thu hồi `min(ḡ, κ)` | Không để kế hoạch nấu có lãi từ việc nấu dư. |
+
+## 16. Triển khai miễn phí và Gemini (quyết định 02/12/2026)
+
+Quyết định của nhóm: **hosting miễn phí** (chấp nhận rủi ro) và **Gemini** cho mô-đun H1/H2. Mục này đặt ràng buộc kỹ thuật để sản phẩm vẫn ổn định trên gói miễn phí.
+
+### 16.1. Ràng buộc thiết kế do gói miễn phí
+
+| Ràng buộc | Quy định |
+|---|---|
+| RAM | Toàn bộ ứng dụng (FastAPI + mô hình) chạy được trong **≤ 512 MB**. Không dùng PyTorch lúc chạy: E5-small chạy bằng **ONNX Runtime** (bản lượng tử hóa int8), embedding món tính sẵn lúc build và lưu file `.npy`. CatBoost nạp từ file `.cbm`. |
+| Ngủ / khởi động lạnh | Ứng dụng nạp mô hình một lần khi khởi động; `/ready` chỉ trả 200 khi đã nạp xong. Giao diện hiển thị "Đang khởi động máy chủ (~30–60 giây)" khi `/ready` chưa sẵn sàng. Một dịch vụ ping miễn phí gọi `/health` định kỳ (≤ 10 phút/lần) để hạn chế ngủ. Ping không thay đổi sản phẩm nên không vi phạm quy định cấm cập nhật sau hạn nộp. |
+| Đĩa tạm thời | Ổ đĩa của container có thể bị xóa khi khởi động lại → **dữ liệu phiên lưu ở PostgreSQL bên ngoài** (gói miễn phí của nhà cung cấp Postgres có lưu trữ bền vững). Mô hình và dữ liệu tham chiếu nằm trong image. |
+| CPU yếu | Giới hạn thời gian solver: T2 ≤ 10 s, T3 ≤ 5 s, T5 ≤ 3 s; T4, T6 là duyệt toàn bộ nên luôn nhanh. Mỗi phiên chỉ chạy một việc tua đồng hồ tại một thời điểm (khóa theo phiên). |
+| Mã nguồn | Không dùng nền tảng mà mã nguồn của app hiển thị công khai trong thời gian thi (thể lệ cấm chia sẻ mã nguồn cho đội khác). |
+
+### 16.2. Lựa chọn nền tảng (xác minh khi tạo tài khoản)
+
+Chính sách gói miễn phí thay đổi thường xuyên; tài liệu chính thức của Hugging Face hiện ghi Docker Space cần gói trả phí, nên **không mặc định** nền tảng nào. Tiêu chí chọn, theo thứ tự: (1) chạy Docker, (2) RAM ≥ 512 MB, (3) HTTPS công khai, (4) không bắt buộc công khai mã nguồn, (5) đủ giờ chạy liên tục đến hết 11/12/2026, (6) cho phép ping giữ thức. Nếu không nền tảng miễn phí nào đạt (1)–(5), báo lại nhóm trước khi triển khai.
+
+### 16.3. Gemini cho H1/H2
+
+| Hạng mục | Quy định |
+|---|---|
+| Model | Dòng Gemini Flash hỗ trợ structured output; **model ID cụ thể xác minh bằng API key của nhóm** khi cài đặt và ghi vào `ai_runs.model_version`. |
+| Đầu ra | Dùng JSON Schema của H1/H2 làm schema đầu ra bắt buộc; luôn kiểm tra lại bằng Pydantic. |
+| Hạn mức gói miễn phí | Hạn mức tính theo project (yêu cầu/phút, token/phút, yêu cầu/ngày), không cố định. Ứng dụng tự giới hạn: tối đa 6 lời gọi/phút mỗi phiên và một bộ đếm toàn cục; vượt mức → dùng bộ phân tích dự phòng. |
+| Bộ nhớ đệm | Cache kết quả theo (màn hình, văn bản đã chuẩn hóa) trong 24 giờ: câu mẫu giám khảo hay thử không tốn hạn mức. |
+| Lỗi | Hết giờ (5 s), lỗi 429 hoặc lỗi khác → bộ phân tích luật dự phòng, gắn nhãn "chế độ dự phòng" (mục 7.2). Không bao giờ chặn luồng chính vì LLM. |
+| Bí mật | `GEMINI_API_KEY` chỉ ở biến môi trường của server; không nằm trong mã nguồn, log, ZIP nộp bài. |
+| Dữ liệu gửi đi | Chỉ gửi câu người dùng gõ và danh sách tên nguyên liệu/món giả lập; không gửi dữ liệu cá nhân. |
