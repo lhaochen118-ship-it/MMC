@@ -340,7 +340,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 
 #### UC-M02 · Cài đặt món & giá
 - **Tiền điều kiện:** chỉ P0 (trước khi dự báo và nhu cầu nguyên liệu được tính ở P1; ngoài P0 → `PHASE_NOT_ALLOWED`).
-- **Input:** `p, p_pre, f, cap_pre, golden_hour_enabled`.
+- **Input:** theo món: `p, p_pre, f, cap_pre, golden_hour_enabled`; theo quán: `auto_standalone_if_unconfirmed` (bảng `merchant_settings`).
 - **Luồng chính:** kiểm tra BR-01 và BR-07 (`cap_pre` ≥ số suất đã nhận; `Σ cap_pre` ≤ sức nấu); lưu vào `item_settings` của phiên.
 - **Ngoại lệ:** vi phạm BR-01 → từ chối, nêu trường lỗi. Đổi giá không ảnh hưởng suất đã đặt (giữ giá tại lúc đặt).
 
@@ -352,14 +352,14 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 - **Output:** `groupbuy_participation` và (nếu gom đơn) `groupbuy_needs.need_confirmed`. **Quy tắc:** BR-13, BR-15.
 
 #### UC-M04 · Xem kết quả gom đơn
-- **Tiền điều kiện:** P2 trở đi, quán có tham gia.
+- **Tiền điều kiện:** P2 trở đi. Quán chọn mua riêng cũng xem được: các dòng mua `standalone` của quán và dòng tổng kết (`group_cost = standalone_cost`, tiết kiệm 0).
 - **Output:** danh sách nguyên liệu nhận, nhà cung cấp, số gói, đơn giá bậc, chi phí phân bổ, **chi phí nếu mua riêng**, **tiết kiệm**, lời giải thích (mẫu câu).
 - **Quy tắc:** BR-14 (tiết kiệm ≥ 0 luôn đúng).
 
 #### UC-M05 · Duyệt kế hoạch nấu (B)
 - **Tiền điều kiện:** P4.
 - **Input hệ thống:** suất đặt trước đã khóa `Lᵢ`; kịch bản nhu cầu vãng lai; tồn nguyên liệu; sức nấu; giá; chi phí nguyên liệu/suất.
-- **Luồng chính:** (1) Hiển thị đề xuất `cᵢ` cho từng món kèm: suất đặt trước, khoảng dự báo vãng lai (P10–P90), dư kỳ vọng, lãi kỳ vọng. (2) Quán sửa (trong giới hạn) và duyệt. (3) Dịch vụ: trừ nguyên liệu theo FEFO (`Σ BOM × c`), ghi suất đã nấu.
+- **Luồng chính:** (1) Hiển thị đề xuất `cᵢ` cho từng món kèm: suất đặt trước, khoảng dự báo vãng lai (P10–P90), dư kỳ vọng, lãi kỳ vọng. (2) Quán sửa (trong giới hạn) và duyệt **cả kế hoạch một lần** (mọi món của quán trong một lời gọi, một transaction). (3) Dịch vụ kiểm tra **đồng thời**: `Lᵢ ≤ cᵢ ≤ Lᵢ + P90(Wᵢ)` với mọi i, `Σᵢ BOMᵢⱼ·cᵢ ≤ Inv_j(T)` với mọi j, `Σᵢ cᵢ ≤ daily_cook_capacity`; đạt thì trừ nguyên liệu theo FEFO (`Σ BOM × c`), ghi suất đã nấu cho mọi món; không đạt thì không ghi gì và chỉ ra ràng buộc bị vi phạm. Không có duyệt từng món riêng lẻ.
 - **Ngoại lệ:** sửa `cᵢ < Lᵢ` → từ chối; thiếu nguyên liệu → từ chối, chỉ ra nguyên liệu thiếu; solver `INFEASIBLE` — không thể xảy ra khi BR-07, BR-09, BR-13, BR-15, BR-23 được giữ (vì `cᵢ = Lᵢ` luôn là nghiệm); nếu xảy ra thì là lỗi hệ thống → ghi log, báo lỗi, không ghi dữ liệu.
 - **Quy tắc:** BR-06, BR-09, BR-16, BR-24.
 
@@ -393,7 +393,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 
 #### UC-B02 · Sửa/hủy suất trước giờ khóa
 - Chỉ khi `sim_now < ngày phục vụ − 1 ngày, 19:00`. Hủy → `cancelled`, trả sức chứa.
-- **Sửa** = đổi sang món khác cho cùng ngày (số lượng luôn 1): thực hiện như hủy + đặt mới trong một transaction, kiểm tra lại giá (BR-18) và sức chứa (BR-07) của món mới; thất bại → giữ nguyên suất cũ.
+- **Sửa** = đổi sang món khác cho cùng ngày (số lượng luôn 1): thực hiện như hủy + đặt mới trong một transaction (suất mới mang `idempotency_key` = `Idempotency-Key` của yêu cầu PATCH, không dùng khóa suy ra từ gói), kiểm tra lại giá (BR-18) và sức chứa (BR-07) của món mới; thất bại → giữ nguyên suất cũ.
 
 #### UC-B03 · Đặt trước trong ngày (B)
 - **Tiền điều kiện:** P2 hoặc P3.
@@ -409,7 +409,7 @@ AI tham gia: **H** = Hiểu tiếng Việt · **G** = Gợi ý · **D** = Dự b
 #### UC-B05 · Đặt giữ giờ vàng
 - **Luồng chính:** người mua chọn một combo → trong **một transaction**: kiểm tra lại giá và số suất của từng dòng (BR-18), trừ nguyên tử `qty_remaining` của mọi dòng → tạo `reservation_groups` `held` (một mã lấy món, một hạn giữ — BR-11) và các `reservation_lines`.
 - **Ngoại lệ:** một dòng không đủ suất → hủy cả nhóm, không trừ gì (BR-22), đề xuất combo kế tiếp; giá đổi → yêu cầu xác nhận lại.
-- **Hủy:** người mua hủy nhóm `held` → `cancelled`, trả mọi dòng về ưu đãi (giống hết hạn). Quán chỉ hủy được ưu đãi khi không còn nhóm `held` nào chứa ưu đãi đó (`OFFER_HAS_HOLDS`).
+- **Hủy:** người mua hủy nhóm `held` → `cancelled`, trả mọi dòng về ưu đãi (giống hết hạn). Quán chỉ hủy được ưu đãi khi không còn nhóm `held` nào chứa ưu đãi đó (`OFFER_HAS_HOLDS`); hủy → ghi `gh_return` = `qty_remaining` (nếu > 0), đặt `qty_remaining = 0`, đề xuất của ưu đãi đó chuyển `superseded` và **T4 chạy lại** cho món đó (đề xuất mới `pending`) — muốn đăng lại thì đăng theo đề xuất mới.
 
 #### UC-B06 · Xem đơn & tiết kiệm
 - Danh sách suất đặt trước, đặt giữ, trạng thái, mã lấy món; tổng tiền tiết kiệm (so với giá niêm yết) và số suất giờ vàng đã mua ("đã cứu").
@@ -811,7 +811,7 @@ Chi phí nấu đã chi (chi phí chìm) nên không đưa vào. Không gian nh�
 
 | Vùng | Tính chất | Bảng |
 |---|---|---|
-| **Tham chiếu** | Toàn cục, chỉ đọc, giả lập có nhãn `is_synthetic = true` | `clusters, merchants, menu_items, ingredients, recipes, suppliers, supplier_offers, supplier_price_tiers, calendar_features, hourly_profiles, sales_history, synthetic_buyers, model_registry` |
+| **Tham chiếu** | Toàn cục, chỉ đọc, giả lập có nhãn `is_synthetic = true` | `clusters, merchants, menu_items, ingredients, recipes, suppliers, supplier_offers, supplier_price_tiers, calendar_features, hourly_profiles, sales_history, synthetic_buyers, gh_demand_params, model_registry` |
 | **Sự thật ẩn** | Chỉ Trình mô phỏng đọc | `sim_truth_demand` |
 | **Theo phiên** | Mỗi bảng có `session_id`, mọi truy vấn lọc theo phiên | các bảng còn lại |
 
@@ -859,7 +859,7 @@ erDiagram
   FORECASTS ||--o{ COOK_PLANS : "đầu vào"
   COOK_PLANS ||--o{ PORTION_EVENTS : "cooked"
   PREORDERS ||--o{ PORTION_EVENTS : "lấy / không đến"
-  GOLDEN_HOUR_RECOMMENDATIONS ||--o| GOLDEN_HOUR_OFFERS : "được đăng thành"
+  GOLDEN_HOUR_RECOMMENDATIONS ||--o| GOLDEN_HOUR_OFFERS : "được đăng thành (mỗi đề xuất tối đa 1 ưu đãi)"
   GOLDEN_HOUR_OFFERS ||--o{ RESERVATION_LINES : "được giữ"
   RESERVATION_GROUPS ||--|{ RESERVATION_LINES : "gồm"
   RESERVATION_GROUPS ||--o{ PORTION_EVENTS : "lấy món"
@@ -886,7 +886,7 @@ erDiagram
 | cold_storage_g | int | > 0 | Sức chứa lạnh quy đổi gram |
 | ingredient_budget_vnd | int | > 0 | Ngân sách nhập hàng/ngày (chỉ để cảnh báo) |
 | walk_distance_m | int | ≥ 0 | Khoảng cách đi bộ từ điểm mốc của cụm |
-| auto_standalone_if_unconfirmed | bool | mặc định true | Cài đặt thường trực của BR-15 |
+| default_auto_standalone | bool | mặc định true | Giá trị khởi tạo cho `merchant_settings.auto_standalone_if_unconfirmed` |
 | is_synthetic | bool | = true | |
 
 **`menu_items`**
@@ -965,6 +965,8 @@ erDiagram
 
 **`sim_truth_demand`** (chỉ Trình mô phỏng): `item_id, date, channel, hour` PK, `true_demand` int ≥ 0.
 
+**`gh_demand_params`**: `item_id` PK, `beta` (numeric, 2 chữ số), `is_assumption` = true. Công thức ở mục 10.3.
+
 **`synthetic_buyers`**: `buyer_id` PK, `cluster_id`, `display_name`, `lunch_budget_vnd`, `prefs` (json: thích/tránh, dị ứng), `p_meal_plan` (xác suất dùng gói), `p_same_day`, `p_golden_hour`, `p_pickup` (xác suất đến lấy).
 
 **`model_registry`**: `model_id` PK, `name`, `version`, `trained_until_date`, `params` json, `metrics` json, `artifact_path`, `dataset_version`.
@@ -986,6 +988,8 @@ erDiagram
 | judge_buyer_id | text | | "Minh" |
 | created_at, last_seen_at | timestamptz | | Giờ thật; xóa sau 24 giờ không dùng |
 
+**`merchant_settings`**: (`session_id`, `merchant_id`) PK, `auto_standalone_if_unconfirmed` (bool, khởi tạo từ `merchants.default_auto_standalone`; quán sửa được ở P0). Cài đặt thường trực của BR-15.
+
 **`item_settings`**
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -1005,8 +1009,9 @@ erDiagram
 | total_cost_vnd | int | ≥ 0 | Giá vốn cả lô (đơn giá = total/initial, tính khi cần) |
 | received_date, expiry_date | date | expiry = received + shelf_life − 1 | BR-16 |
 | source | text | {seed, groupbuy, standalone, manual_adjust} | |
+| allocation_id | uuid | null trừ khi source ∈ {groupbuy, standalone} | Truy vết lô về dòng phân bổ (S03) |
 
-**`inventory_movements`**: `move_id` PK, `lot_id`, `qty_delta` (≠ 0), `reason` {delivery, cook_consumption, manual_adjust, expired}, `ref_id`, `sim_at`. Bất biến: `qty_remaining` = Σ `qty_delta` của lô.
+**`inventory_movements`**: `move_id` PK, `lot_id`, `qty_delta` (≠ 0), `reason` {seed, delivery, cook_consumption, manual_adjust, expired}, `ref_id` (text: id của đối tượng gây ra; với kế hoạch nấu là `merchant_id:item_id:service_date`), `sim_at`. Lô khởi tạo có một movement `seed` bằng `qty_initial`. Bất biến: `qty_remaining` = Σ `qty_delta` của lô.
 
 **`meal_plans`**
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
@@ -1020,7 +1025,7 @@ erDiagram
 | idempotency_key | text | unique trong phiên | Khóa của lần xác nhận gói |
 | ai_run_id | uuid | FK ai_runs | |
 
-**`meal_plan_proposals`**: `proposal_id` PK, `buyer_id`, `payload` (json: các ngày, món, giá đặt trước tại lúc đề xuất), `created_at` (giờ thật), `expires_at` = created_at + 15 phút, `used` (bool). Xác nhận đề xuất đã hết hạn hoặc đã dùng → `PROPOSAL_EXPIRED`.
+**`meal_plan_proposals`**: `proposal_id` PK, `buyer_id`, `request_text`, `intent` (json), `budget_per_meal_vnd`, `ai_run_id`, `payload` (json: các ngày, món, giá đặt trước tại lúc đề xuất), `created_at` (giờ thật), `expires_at` = created_at + 15 phút, `used` (bool). Xác nhận đề xuất đã hết hạn hoặc đã dùng → `PROPOSAL_EXPIRED`.
 
 **`preorders`**
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
@@ -1075,13 +1080,15 @@ erDiagram
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
 | merchant_id, item_id, service_date | | PK | |
+| forecast_id | uuid | FK forecasts (walk_in) | Dự báo đầu vào |
 | locked_preorders | int | ≥ 0 | L |
 | kappa_vnd | int | ≥ 0 | κᵢ (mục 7.10) |
 | recommended_qty | int | L ≤ rec ≤ L + P90 | BR-06 |
 | approved_qty | int | null hoặc L ≤ approved ≤ L + P90 | |
 | status | text | {recommended, approved} | BR-24 |
 | approved_by | text | {merchant, auto_agent} | |
-| expected_waste, expected_profit_vnd | int | | Kỳ vọng mô phỏng |
+| expected_waste | int | ≥ 0 | Kỳ vọng mô phỏng |
+| expected_profit_vnd | int | có thể âm | Lãi kỳ vọng **đầy đủ** của món = doanh thu đặt trước (p_pre·L) + giá trị mục tiêu T3 của món |
 | solver_status | text | | |
 | ai_run_id | uuid | | |
 
@@ -1091,8 +1098,8 @@ erDiagram
 | event_id | uuid | PK | |
 | merchant_id, item_id, service_date | | | |
 | type | text | {cooked, preorder_pickup, no_show_return, walk_in_sale, gh_allocate, gh_return, gh_pickup, count_adjust, discard} | |
-| qty | int | > 0 (riêng count_adjust có dấu) | |
-| ref_id | uuid | | Suất/đặt giữ/ưu đãi liên quan |
+| qty | int | > 0 (riêng count_adjust có dấu và ≠ 0) | Sự kiện chỉ được ghi khi số lượng khác 0 (ví dụ không ghi `gh_return` khi `qty_remaining = 0`, không ghi `discard` khi quán báo còn 0) |
+| ref_id | text | | Id đối tượng liên quan: suất, nhóm đặt giữ, ưu đãi (uuid) hoặc kế hoạch nấu (`merchant_id:item_id:service_date`) |
 | sim_at | timestamptz | | |
 
 Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo phương trình cân bằng INV-06 (mục 12). Từ khi nấu (sau duyệt kế hoạch ở 10:00), mọi thao tác trừ suất (đăng giờ vàng, bán vãng lai mô phỏng, điều chỉnh kiểm kho lúc 16:00) kiểm tra `free_stock ≥ 0` trong cùng transaction; riêng đối soát cuối ngày (UC-M09) được miễn vì nó đặt lại tồn theo số đếm thực tế. Trước 10:00, việc nhận suất đặt trước được kiểm soát bằng BR-07 và BR-09, không dùng `free_stock`.
@@ -1125,6 +1132,7 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | status | text | {held, picked_up, expired, cancelled} | Mục 6.5 |
 | hold_expires_at | timestamptz | = min(đặt + 30′, min window_end các dòng) | BR-11 |
 | total_vnd | int | = Σ dòng | |
+| is_channel_switch | bool | mặc định false | Tác nhân là khách vãng lai chuyển kênh (mục 10.3); dùng tính tỉ lệ chuyển kênh |
 | pickup_code | text | unique trong phiên | |
 | idempotency_key | text | unique trong phiên | BR-12 |
 
@@ -1143,6 +1151,7 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | preorder_picked, no_show | int | |
 | walk_in_sold | int | Bán vãng lai (giá niêm yết) |
 | gh_sold | int | Bán giờ vàng (đặt giữ đã lấy) |
+| gh_switched | int | Phần của gh_sold do khách chuyển kênh (từ `reservation_groups.is_channel_switch`) |
 | discarded | int | Bỏ đi |
 | status | text | {provisional, final} — chốt khi đối soát (UC-M09) |
 | revenue_preorder_vnd, revenue_walk_in_vnd, revenue_gh_vnd | int | Suất không đến lấy: tính vào doanh thu đặt trước (đã trả trước), và suất đó quay lại tồn |
@@ -1169,12 +1178,12 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | | POST | `/clock/advance` | `{from_phase, from_step, target, approvals}`; `target` là một giai đoạn (P1…P8) hoặc một bước P7b/P7c → việc đã chạy; nếu dừng chờ quyết định: 200 với `status = "stopped"`, `stopped_at` và dữ liệu cần quyết định | C02 |
 | Quán | POST | `/merchant/nl/parse` | `{context, text}` → bản nháp (không ghi) | M01, M07, M09 |
 | | POST | `/merchant/ingredients/adjust` | Ghi tồn đã xác nhận | M01 |
-| | GET/PATCH | `/merchant/items`, `/merchant/items/{id}/settings` | Cài đặt món | M02 |
-| | GET | `/merchant/groupbuy/needs` | Nhu cầu nguyên liệu ngày T | M03 |
-| | POST | `/merchant/groupbuy/needs/confirm` | `{choice: groupbuy | standalone, alpha, needs?: [{ingredient_id, need_confirmed}], idempotency_key}` | M03 |
+| | GET/PATCH | `/merchant/items`, `/merchant/items/{id}/settings`, `/merchant/settings` | Cài đặt món và cài đặt quán (chỉ ở P0) | M02 |
+| | GET | `/merchant/groupbuy/needs?alpha=` | Nhu cầu nguyên liệu ngày T, tính lại (chỉ đọc) theo α ∈ {0,5; 0,75; 0,9} để xem trước | M03 |
+| | POST | `/merchant/groupbuy/needs/confirm` | `{choice: groupbuy | standalone, alpha, needs?: [{ingredient_id, need_confirmed}], idempotency_key}` — server tính lại `need_recommended` theo α đã chọn và lưu; `needs` bỏ trống ⇒ `need_confirmed = need_recommended` | M03 |
 | | GET | `/merchant/groupbuy/result` | Phân bổ, tiết kiệm | M04 |
 | | GET | `/merchant/cook-plan` | Đề xuất kế hoạch nấu | M05 |
-| | POST | `/merchant/cook-plan/approve` | Duyệt | M05 |
+| | POST | `/merchant/cook-plan/approve` | `{items:[{item_id, approved_qty}], idempotency_key}` — duyệt **toàn bộ** kế hoạch của quán trong một transaction | M05 |
 | | POST | `/merchant/pickups/confirm` | `{pickup_code}` | M06 |
 | | POST | `/merchant/stock-checkpoints` | Báo suất đang có (`context`: 16h / cuối ngày) | M07, M09 |
 | | GET | `/merchant/golden-hour/recommendations` | Đề xuất | M08 |
@@ -1182,7 +1191,7 @@ Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên
 | | POST | `/merchant/golden-hour/offers/{id}/cancel` | Hủy | M08 |
 | | GET | `/merchant/day-summary` | Tổng kết | M09 |
 | Người mua | POST | `/buyer/intent` | `{screen, text}` → intent | B01, B03, B04 |
-| | POST | `/buyer/meal-plans/propose` | intent → gói đề xuất (không ghi) | B01 |
+| | POST | `/buyer/meal-plans/propose` | intent → gói đề xuất; chỉ ghi `meal_plan_proposals` (không tạo suất, không trừ sức chứa) | B01 |
 | | POST | `/buyer/meal-plans` | Xác nhận gói `{proposal_id, idempotency_key}`; kiểm tra lại giá, sức chứa và giờ khóa **từng ngày**; tất cả hoặc không (`PROPOSAL_CONFLICT`) | B01 |
 | | PATCH/DELETE | `/buyer/preorders/{id}` | Sửa/hủy trước khóa | B02 |
 | | POST | `/buyer/same-day/search` | Gợi ý đặt trong ngày | B03 |
@@ -1304,7 +1313,7 @@ Trên **cùng** nhu cầu ẩn của ngày T, Trình mô phỏng chạy chính s
 | | Tiết kiệm gom đơn | Σ saving_vnd |
 | | Lãi gộp so với cách cũ | gross_profit − baseline_gross_profit |
 | Người mua | Tiền tiết kiệm | Σ (p − giá trả) × qty |
-| Rủi ro ăn mòn | Tỉ lệ chuyển kênh | suất giờ vàng do khách lẽ ra mua giá gốc / gh_sold |
+| Rủi ro ăn mòn | Tỉ lệ chuyển kênh | gh_switched / gh_sold |
 | AI | Sai số dự báo trên tập test | MAE, WAPE so với baseline (đo một lần, ghi trong tài liệu) |
 
 ---
@@ -1332,7 +1341,7 @@ Trên **cùng** nhu cầu ẩn của ngày T, Trình mô phỏng chạy chính s
 
 | Mã | Bất biến | Kiểm tra bằng |
 |---|---|---|
-| INV-01 | Mọi tiền là số nguyên VND ≥ 0; mọi số suất, số gói, lượng nguyên liệu là số nguyên ≥ 0. | Kiểu dữ liệu + ràng buộc CHECK |
+| INV-01 | Mọi đại lượng là số nguyên. Giá, chi phí, số suất, số gói, lượng nguyên liệu **mô tả trạng thái** đều ≥ 0. Các cột **biến động hoặc kết quả** được phép âm: `inventory_movements.qty_delta`, sự kiện `count_adjust`, `day_close.gross_profit_vnd`, `baseline_gross_profit_vnd`, `cook_plans.expected_profit_vnd`. | Kiểu dữ liệu + ràng buộc CHECK |
 | INV-02 | `qty_remaining` của ưu đãi, lô nguyên liệu không bao giờ âm; nhóm đặt giữ không bao giờ được giữ một phần. | CHECK + test tranh chấp (2 yêu cầu cùng lấy suất cuối) + test combo thiếu một dòng |
 | INV-03 | Σ suất đặt trước theo (món, ngày), trừ trạng thái `cancelled`, ≤ `cap_pre`. | Test + truy vấn kiểm toán |
 | INV-04 | Không có suất đặt trước `held` cho ngày T khi `sim_now ≥ T−1 19:00`. | Test chuyển giai đoạn |
@@ -1354,6 +1363,13 @@ Ghi chú về INV-06: suất `no_show` rời `open_preorders` và quay lại `fr
 
 | Use Case | Mô-đun AI | Bảng ghi | API | Bất biến/Quy tắc |
 |---|---|---|---|---|
+| C01 | — | demo_sessions, merchant_settings, item_settings, ingredient_lots, preorders (của tác nhân) | /sessions, /sessions/reset | INV-11, INV-12 |
+| C02 | (theo giai đoạn) | demo_sessions (+ mọi bảng của các việc tự động) | /clock, /clock/advance | Luật 1–7 mục 2.2 |
+| M02 | — | item_settings, merchant_settings | /merchant/items/{id}/settings, /merchant/settings | BR-01, BR-07 |
+| B02 | — | preorders | /buyer/preorders/{id} | BR-07, BR-08, BR-18 |
+| S01 / S01b | D1, D2, SG, T1 | preorders, forecasts, groupbuy_needs, groupbuy_participation | (đồng hồ) | BR-08, BR-13, INV-04 |
+| S04 | — | preorders, portion_events | (đồng hồ, 13:30) | BR-10 |
+| S05 | — | reservation_groups, reservation_lines, golden_hour_offers | (đồng hồ) | BR-11, BR-22 |
 | M01 | H2 | ingredient_lots, inventory_movements, groupbuy_needs (tính lại ở P1) | /merchant/nl/parse, /merchant/ingredients/adjust | BR-16, BR-23, INV-01 |
 | M03 | D1, D2, SG, T1 | groupbuy_needs, groupbuy_participation, forecasts | /merchant/groupbuy/needs(/confirm) | BR-13, INV-10 |
 | S02 / M04 | T2 | groupbuy_purchase_lines, allocations, merchant_summary | /merchant/groupbuy/result | BR-14, INV-05 |
