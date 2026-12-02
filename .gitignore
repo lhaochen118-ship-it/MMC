@@ -1,1 +1,14 @@
 docs/**/.render_tmp.html
+backend/.venv/
+backend/*.db
+backend/*.db-*
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+frontend/node_modules/
+frontend/dist/
+models/*.onnx
+models/*.cbm
+models/*.npy

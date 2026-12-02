@@ -831,7 +831,7 @@ Chi phí nấu đã chi (chi phí chìm) nên không đưa vào. Không gian nh�
 
 | Vùng | Tính chất | Bảng |
 |---|---|---|
-| **Tham chiếu** | Toàn cục, chỉ đọc; **toàn bộ vùng này là dữ liệu giả lập** (các bảng gốc `clusters`, `merchants`, `calendar_features` có cờ `is_synthetic = true`) | `clusters, merchants, menu_items, ingredients, recipes, suppliers, supplier_offers, supplier_price_tiers, calendar_features, hourly_profiles, sales_history, synthetic_buyers, gh_demand_params, model_registry` |
+| **Tham chiếu** | Toàn cục, chỉ đọc; **toàn bộ vùng này là dữ liệu giả lập** (các bảng gốc `clusters`, `merchants`, `calendar_features` có cờ `is_synthetic = true`) | `clusters, merchants, menu_items, ingredients, recipes, suppliers, supplier_offers, supplier_price_tiers, calendar_features, hourly_profiles, hold_policy, sales_history, synthetic_buyers, gh_demand_params, model_registry` |
 | **Sự thật ẩn** | Chỉ Trình mô phỏng đọc | `sim_truth_demand` |
 | **Toàn cục, ghi được** | Không thuộc phiên nào | `session_creations` |
 | **Theo phiên** | Mỗi bảng có `session_id`, mọi truy vấn lọc theo phiên | các bảng còn lại |
@@ -972,6 +972,8 @@ erDiagram
 **`calendar_features`**: `date` PK, `dow` 0–6, `is_weekend`, `is_holiday`, `rain` (bool, thực tế — chỉ Trình mô phỏng dùng), `rain_forecast` (bool, dùng cho dự báo), `is_synthetic`.
 
 **`hourly_profiles`**: `category, hour (10–20)` PK, `share` (numeric, Σ theo category = 1).
+
+**`hold_policy`**: `category` PK, `max_hold_hours` int > 0 (demo: 6), `is_assumption` = true. Thời hạn giữ của suất đã nấu theo loại món (mục 2.1, BR-05, BR-20) — do hệ thống/MoMo quy định, quán không sửa.
 
 **`sales_history`** (dữ liệu bán **quan sát được**)
 | Cột | Kiểu | Ràng buộc | Ý nghĩa |
