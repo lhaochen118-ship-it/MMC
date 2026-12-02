@@ -1208,6 +1208,19 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 
 ---
 
+### 8.9. Bổ sung khi hiện thực (đồng bộ với mã nguồn)
+
+| Bảng / cột | Ý nghĩa |
+|---|---|
+| `notifications(session_id, seq, sim_at, text)` | Nguồn của `GET /clock.notifications[]` (thứ tự cũ → mới) |
+| `baseline_results(session_id, item_id, cooked_lunch, cooked_dinner, sold_walk_in, sold_converted_preorder, discarded, revenue_vnd, ingredient_cost_vnd)` | Kết quả "cách làm thông thường" theo món (mục 10.5), ghi khi vào P8 |
+| `cook_plans.lunch_cap`, `cook_plans.dinner_cap` | `P90(W_L)`, `P90(W_D)` lưu lại để kiểm tra BR-06 khi duyệt và để giao diện hiển thị giới hạn sửa |
+| `day_close.merchant_id`, `day_close.revenue_no_show_vnd` | Doanh thu suất "không đến lấy" ghi **riêng**; `gross_profit_vnd` = doanh thu đặt trước đã lấy + vãng lai + giờ vàng − giá vốn (không gồm doanh thu "không đến lấy", mục 1.4) |
+| `reservation_groups.sim_created_at` | Giờ mô phỏng lúc đặt giữ |
+| `data/sim_truth_params.json` | Tham số sinh nhu cầu thật của ngày T (NegBin theo món); Trình mô phỏng rút lại theo từng seed, seed mặc định tái tạo đúng `sim_truth_demand` (mục 10.5b) |
+
+Luồng ngẫu nhiên khóa theo `seed` phiên và khóa nghiệp vụ, **không** theo `epoch`: đặt lại phiên với cùng seed và cùng thao tác cho đúng cùng kết quả (INV-12).
+
 ## 9. API (v1)
 
 Mọi API: tiền tố `/api/v1`, cookie phiên bắt buộc (trừ tạo phiên và health), JSON, lỗi theo dạng `{status, code, message, details}`. **Mọi POST/PATCH/DELETE ghi dữ liệu bắt buộc header `Idempotency-Key`** (BR-25, bảng `idempotency_records`); trường `idempotency_key` trong các thân yêu cầu dưới đây chính là giá trị này. **Mọi transaction ghi dữ liệu** khóa **độc quyền** dòng `demo_sessions` (`SELECT … FOR UPDATE`; SQLite: `BEGIN IMMEDIATE`) và kiểm tra `phase`, `step`, `sim_now` cùng mọi điều kiện đếm (BR-07, BR-09, `free_stock ≥ 0`, mã lấy món duy nhất) **bên trong** transaction — nhờ vậy các thao tác ghi của cùng một phiên được tuần tự hóa, không bao giờ cùng vượt một giới hạn. Lời gọi LLM và E5 chạy **trước** khi mở transaction. `last_seen_at` cập nhật bằng câu lệnh riêng, ngoài transaction.
