@@ -20,9 +20,11 @@ def embedder() -> TextEmbedder | None:
         return _EMBEDDER
     with _LOCK:
         if _EMBEDDER is None and not _FAILED:
-            from app.api.deps import state
+            from app.api import deps
 
-            models = state().settings.models_dir
+            if deps._STATE is None:  # app not created yet (warm-up runs before ready=True)
+                return None
+            models = deps._STATE.settings.models_dir
             try:
                 _EMBEDDER = Embedder(models / "e5-small-int8.onnx", models / "e5-tokenizer.json")
             except Exception:  # pragma: no cover - missing/corrupt model → documented fallback

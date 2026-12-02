@@ -50,4 +50,4 @@ python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 plugins = []
-files = ["app/domain", "app/ai", "app/services", "app/sim"]
+files = ["app/domain", "app/ai", "app/services", "app/sim", "app/api"]

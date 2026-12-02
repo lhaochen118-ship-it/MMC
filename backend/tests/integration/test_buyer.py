@@ -71,7 +71,14 @@ class World:
             assert s is not None
             phase, step = s.phase, s.step
         res = clock_service.advance(
-            self.tx, self.sid, self.ref, CFG, from_phase=phase, from_step=step, target=target, approvals=APPROVE_ALL
+            self.tx,
+            self.sid,
+            self.ref,
+            CFG,
+            from_phase=phase,
+            from_step=step,
+            target=target,
+            approvals=APPROVE_ALL,
         )
         assert res.status == "advanced", res
 
@@ -118,7 +125,9 @@ def test_meal_plan_propose_and_confirm_creates_held_preorders(world: World) -> N
 
     res = world.confirm(prop["proposal_id"])
     assert len(res["preorders"]) == 5 and res["total_vnd"] == prop["total_vnd"]
-    assert all(p["status"] == "held" and p["source"] == "meal_plan" and p["can_modify"] for p in res["preorders"])
+    assert all(
+        p["status"] == "held" and p["source"] == "meal_plan" and p["can_modify"] for p in res["preorders"]
+    )
     assert {p["pickup_code"] for p in res["preorders"]}.__len__() == 5
     with Session(world.engine) as db:
         keys = sorted(
@@ -161,7 +170,9 @@ def test_inv09_no_allergen_or_spicy_violation(world: World) -> None:
         assert it.is_spicy is False
         assert it.allergens is not None and "trung" not in it.allergens
     world.advance("P2")
-    same = svc.search_same_day(world.tx, world.sid, world.ref, AI, text="trưa nay không cay, dị ứng đậu phộng 60k")
+    same = svc.search_same_day(
+        world.tx, world.sid, world.ref, AI, text="trưa nay không cay, dị ứng đậu phộng 60k"
+    )
     assert same["results"]
     for r in same["results"]:
         it = world.ref.items[r["item_id"]]
@@ -258,8 +269,13 @@ def test_modify_cancel_and_alternatives_before_lock(world: World) -> None:
     stale = _err(
         lambda: world.write(
             lambda db, s: svc.modify_preorder(
-                db, s, world.ref, pid, item_id=alt["item_id"],
-                expected_unit_price_vnd=alt["preorder_price_vnd"] + 1000, idempotency_key="edit-0",
+                db,
+                s,
+                world.ref,
+                pid,
+                item_id=alt["item_id"],
+                expected_unit_price_vnd=alt["preorder_price_vnd"] + 1000,
+                idempotency_key="edit-0",
             )
         )
     )
@@ -267,20 +283,36 @@ def test_modify_cancel_and_alternatives_before_lock(world: World) -> None:
     assert world.count(m.Preorder, m.Preorder.preorder_id == pid, m.Preorder.status == "held") == 1  # kept
     new = world.write(
         lambda db, s: svc.modify_preorder(
-            db, s, world.ref, pid, item_id=alt["item_id"],
-            expected_unit_price_vnd=alt["preorder_price_vnd"], idempotency_key="edit-1",
+            db,
+            s,
+            world.ref,
+            pid,
+            item_id=alt["item_id"],
+            expected_unit_price_vnd=alt["preorder_price_vnd"],
+            idempotency_key="edit-1",
         )
     )
-    assert new["item_id"] == alt["item_id"] and new["status"] == "held" and new["service_date"] == first["service_date"]
+    assert (
+        new["item_id"] == alt["item_id"]
+        and new["status"] == "held"
+        and new["service_date"] == first["service_date"]
+    )
     assert world.count(m.Preorder, m.Preorder.preorder_id == pid, m.Preorder.status == "cancelled") == 1
-    cancelled = world.write(lambda db, s: svc.cancel_preorder(db, s, world.ref, uuid.UUID(new["preorder_id"])))
+    cancelled = world.write(
+        lambda db, s: svc.cancel_preorder(db, s, world.ref, uuid.UUID(new["preorder_id"]))
+    )
     assert cancelled["status"] == "cancelled"
     # Thursday locks at P1: no more edits (LOCKED)
     thu = uuid.UUID(res["preorders"][0]["preorder_id"])
     world.advance("P1")
-    assert _err(lambda: world.write(lambda db, s: svc.cancel_preorder(db, s, world.ref, thu))).code == "LOCKED"
+    assert (
+        _err(lambda: world.write(lambda db, s: svc.cancel_preorder(db, s, world.ref, thu))).code == "LOCKED"
+    )
     other = uuid.uuid4()
-    assert _err(lambda: world.write(lambda db, s: svc.cancel_preorder(db, s, world.ref, other))).code == "NOT_FOUND"
+    assert (
+        _err(lambda: world.write(lambda db, s: svc.cancel_preorder(db, s, world.ref, other))).code
+        == "NOT_FOUND"
+    )
 
 
 # ============================================================================ UC-B03
@@ -295,11 +327,19 @@ def test_same_day_search_and_order_phases(world: World) -> None:
     assert top["preorder_price_vnd"] <= 40000 and top["remaining_capacity"] >= 1
     order = world.write(
         lambda db, s: svc.order_same_day(
-            db, s, world.ref, item_id=top["item_id"], expected_unit_price_vnd=top["preorder_price_vnd"],
+            db,
+            s,
+            world.ref,
+            item_id=top["item_id"],
+            expected_unit_price_vnd=top["preorder_price_vnd"],
             idempotency_key="sd-1",
         )
     )
-    assert order["status"] == PreorderStatus.LOCKED.value and order["source"] == "same_day" and not order["can_modify"]
+    assert (
+        order["status"] == PreorderStatus.LOCKED.value
+        and order["source"] == "same_day"
+        and not order["can_modify"]
+    )
     none = svc.search_same_day(world.tx, world.sid, world.ref, AI, text="trưa nay 3k")
     assert none["no_match"] and any("ngân sách" in r for r in none["no_match_reasons"])
 
@@ -326,7 +366,9 @@ def test_golden_hour_search_combos_one_merchant_within_budget(world: World) -> N
     for c in out["combos"]:
         assert sum(ln["qty"] for ln in c["lines"]) == 2 and c["total_vnd"] <= 200000
         assert c["saving_vnd"] == c["list_total_vnd"] - c["total_vnd"] and c["reasons"]
-    safe = svc.search_golden_hour(world.tx, world.sid, world.ref, AI, text="tối nay 1 người, không cay, dị ứng hải sản")
+    safe = svc.search_golden_hour(
+        world.tx, world.sid, world.ref, AI, text="tối nay 1 người, không cay, dị ứng hải sản"
+    )
     for c in safe["combos"]:  # INV-09
         for ln in c["lines"]:
             it = world.ref.items[ln["item_id"]]
@@ -363,8 +405,14 @@ def test_br22_reservation_all_or_nothing(world: World) -> None:
     wrong_price = _err(lambda: _reserve(world, [(ln["offer_id"], 1, ln["unit_price_vnd"] + 1000)], "r-price"))
     assert wrong_price.code == "PRICE_CHANGED"
     group = _reserve(world, [(x["offer_id"], x["qty"], x["unit_price_vnd"]) for x in combo["lines"]], "r-ok")
-    assert group["status"] == "held" and group["total_vnd"] == combo["total_vnd"] and len(group["pickup_code"]) == 6
-    cancelled = world.write(lambda db, s: svc.cancel_reservation(db, s, world.ref, uuid.UUID(group["group_id"])))
+    assert (
+        group["status"] == "held"
+        and group["total_vnd"] == combo["total_vnd"]
+        and len(group["pickup_code"]) == 6
+    )
+    cancelled = world.write(
+        lambda db, s: svc.cancel_reservation(db, s, world.ref, uuid.UUID(group["group_id"]))
+    )
     assert cancelled["status"] == "cancelled" and cancelled["payment_status"] == "simulated_refunded"
     with Session(world.engine) as db:
         o = db.get(m.GoldenHourOffer, first.offer_id)
@@ -407,7 +455,10 @@ def test_self_pickup_and_impact(world: World) -> None:
         )
     )
     pid = uuid.UUID(pre["preorder_id"])
-    assert _err(lambda: world.write(lambda db, s: svc.self_pickup(db, s, world.ref, pid))).code == "PHASE_NOT_ALLOWED"
+    assert (
+        _err(lambda: world.write(lambda db, s: svc.self_pickup(db, s, world.ref, pid))).code
+        == "PHASE_NOT_ALLOWED"
+    )
     world.advance("P5")
     done = world.write(lambda db, s: svc.self_pickup(db, s, world.ref, pid))
     assert done == {"order_id": str(pid), "owner_type": "preorder", "picked_up_by": "auto_agent"}
@@ -419,7 +470,10 @@ def test_self_pickup_and_impact(world: World) -> None:
         offers = list(
             db.scalars(
                 select(m.GoldenHourOffer)
-                .where(m.GoldenHourOffer.session_id == world.sid, m.GoldenHourOffer.status == OfferStatus.PUBLISHED.value)
+                .where(
+                    m.GoldenHourOffer.session_id == world.sid,
+                    m.GoldenHourOffer.status == OfferStatus.PUBLISHED.value,
+                )
                 .order_by(m.GoldenHourOffer.merchant_id, m.GoldenHourOffer.item_id)
             )
         )
@@ -427,7 +481,9 @@ def test_self_pickup_and_impact(world: World) -> None:
     other = next(o for o in offers if o.merchant_id != "M01")
     g1 = _reserve(world, [(str(m01.offer_id), 1, m01.price_vnd)], "g-m01")
     g2 = _reserve(world, [(str(other.offer_id), 1, other.price_vnd)], "g-other")
-    err = _err(lambda: world.write(lambda db, s: svc.self_pickup(db, s, world.ref, uuid.UUID(g1["group_id"]))))
+    err = _err(
+        lambda: world.write(lambda db, s: svc.self_pickup(db, s, world.ref, uuid.UUID(g1["group_id"])))
+    )
     assert err.code == "MERCHANT_CONFIRM_REQUIRED"
     ok = world.write(lambda db, s: svc.self_pickup(db, s, world.ref, uuid.UUID(g2["group_id"])))
     assert ok["owner_type"] == "reservation_group" and ok["picked_up_by"] == "auto_agent"
@@ -438,8 +494,10 @@ def test_self_pickup_and_impact(world: World) -> None:
     assert statuses == {g1["group_id"]: ReservationStatus.HELD.value, g2["group_id"]: "picked_up"}
     assert next(r for r in orders["reservations"] if r["group_id"] == g1["group_id"])["is_judge_merchant"]
     imp = world.write(lambda db, s: svc.impact(db, s, world.ref))
-    expected = (pre["list_price_vnd"] - pre["unit_price_vnd"]) + (m01.list_price_vnd - m01.price_vnd) + (
-        other.list_price_vnd - other.price_vnd
+    expected = (
+        (pre["list_price_vnd"] - pre["unit_price_vnd"])
+        + (m01.list_price_vnd - m01.price_vnd)
+        + (other.list_price_vnd - other.price_vnd)
     )
     assert imp["saving_vnd"] == expected and imp["gh_portions_rescued"] == 1
     assert imp["preorders_count"] == 1 and imp["reservations_count"] == 2
@@ -459,3 +517,49 @@ def test_semantic_ranking_with_e5(world: World) -> None:
     assert g1 and "e5" in g1[-1].model_version and not g1[-1].fallback_used
     names = [d["item_name"] or "" for d in out["proposal"]["days"]]
     assert any("Phở" in n for n in names)
+
+
+# ============================================================================ HTTP layer (router + deps)
+def test_buyer_api_flow(tmp_path: Any) -> None:
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    app = create_app(Settings(database_url=f"sqlite:///{tmp_path / 'api.db'}", llm_mode="off"))
+    with TestClient(app) as c:
+        for _ in range(600):
+            if c.get("/ready").status_code == 200:
+                break
+            time.sleep(0.1)
+        api = "/api/v1/buyer"
+        assert c.post("/api/v1/sessions", headers={"Idempotency-Key": "s1"}).status_code == 201
+        intent = c.post(f"{api}/intent", json={"screen": "golden_hour", "text": "tối nay 2 người 80k"}).json()
+        assert intent["intent"]["people"] == 2 and intent["ai_run_id"]
+        bad = c.post(f"{api}/intent", json={"screen": "golden_hour", "text": "x", "extra": 1})
+        assert bad.status_code == 422
+        assert (
+            c.post(f"{api}/same-day/search", json={"text": "cơm 40k"}).json()["code"] == "PHASE_NOT_ALLOWED"
+        )
+        prop = c.post(f"{api}/meal-plans/propose", json={"text": PLAN_TEXT}).json()["proposal"]
+        body = {"proposal_id": prop["proposal_id"]}
+        assert c.post(f"{api}/meal-plans", json=body).json()["code"] == "IDEMPOTENCY_KEY_REQUIRED"
+        r1 = c.post(f"{api}/meal-plans", json=body, headers={"Idempotency-Key": "k-plan"})
+        r2 = c.post(f"{api}/meal-plans", json=body, headers={"Idempotency-Key": "k-plan"})
+        assert r1.status_code == r2.status_code == 201 and r1.json() == r2.json()
+        orders = c.get(f"{api}/orders").json()
+        assert len(orders["preorders"]) == 5 and orders["reservations"] == []
+        fri = orders["preorders"][1]["preorder_id"]
+        alts = c.get(f"{api}/preorders/{fri}/alternatives").json()["alternatives"]
+        patch = {"item_id": alts[0]["item_id"], "expected_unit_price_vnd": alts[0]["preorder_price_vnd"]}
+        changed = c.patch(f"{api}/preorders/{fri}", json=patch, headers={"Idempotency-Key": "k-edit"})
+        assert changed.status_code == 200 and changed.json()["item_id"] == alts[0]["item_id"]
+        gone = c.delete(
+            f"{api}/preorders/{changed.json()['preorder_id']}", headers={"Idempotency-Key": "k-del"}
+        )
+        assert gone.json()["status"] == "cancelled"
+        imp = c.get(f"{api}/impact").json()
+        assert imp["preorders_count"] == 4 and imp["saving_vnd"] > 0
+        missing = c.post(f"{api}/orders/{uuid.uuid4()}/self-pickup", headers={"Idempotency-Key": "k-p"})
+        assert missing.status_code == 404

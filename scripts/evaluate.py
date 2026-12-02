@@ -20,18 +20,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from sqlalchemy import select  # noqa: E402
-from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import REPO_ROOT  # noqa: E402
-from app.db import models as m  # noqa: E402
-from app.db.base import Base  # noqa: E402
-from app.db.engine import make_engine  # noqa: E402
-from app.seed.loader import load_reference  # noqa: E402
-from app.services import clock_service  # noqa: E402
-from app.services.clock_service import ClockConfig  # noqa: E402
-from app.services.refdata import load_refdata  # noqa: E402
-from app.services.session_service import create_session  # noqa: E402
+from app.config import REPO_ROOT
+from app.db import models as m
+from app.db.base import Base
+from app.db.engine import make_engine
+from app.seed.loader import load_reference
+from app.services import clock_service
+from app.services.clock_service import ClockConfig
+from app.services.refdata import load_refdata
+from app.services.session_service import create_session
 
 APPROVE_ALL = {
     "p1": {"choice": "groupbuy", "alpha": 0.75},
@@ -39,8 +39,16 @@ APPROVE_ALL = {
     "p6": {"choice": "accept_recommendation", "safety_attested": True},
 }
 FIELDS = (
-    "discarded", "baseline_discarded", "walk_in_lost", "baseline_walk_in_lost", "gross_profit_vnd",
-    "baseline_gross_profit_vnd", "ingredient_cost_vnd", "baseline_ingredient_cost_vnd", "gh_sold", "gh_switched",
+    "discarded",
+    "baseline_discarded",
+    "walk_in_lost",
+    "baseline_walk_in_lost",
+    "gross_profit_vnd",
+    "baseline_gross_profit_vnd",
+    "ingredient_cost_vnd",
+    "baseline_ingredient_cost_vnd",
+    "gh_sold",
+    "gh_switched",
 )
 
 
@@ -67,14 +75,18 @@ def run(seeds: list[int]) -> list[dict[str, int]]:
     for seed in seeds:
         with tx() as db:
             sid: uuid.UUID = create_session(db, ref, seed, None).session_id
-        res = clock_service.advance(tx, sid, ref, cfg, from_phase="P0", from_step=None, target="P8", approvals=APPROVE_ALL)
+        res = clock_service.advance(
+            tx, sid, ref, cfg, from_phase="P0", from_step=None, target="P8", approvals=APPROVE_ALL
+        )
         assert res.status == "advanced", res
         with Session(engine) as db:
             dc = list(db.scalars(select(m.DayClose).where(m.DayClose.session_id == sid)))
             cyc = db.scalar(select(m.GroupbuyCycle).where(m.GroupbuyCycle.session_id == sid))
             row = {"seed": seed, **{f: sum(int(getattr(r, f)) for r in dc) for f in FIELDS}}
             assert cyc is not None
-            row["groupbuy_saving_vnd"] = int(cyc.total_standalone_cost_vnd or 0) - int(cyc.total_group_cost_vnd or 0)
+            row["groupbuy_saving_vnd"] = int(cyc.total_standalone_cost_vnd or 0) - int(
+                cyc.total_group_cost_vnd or 0
+            )
         rows.append(row)
         print(json.dumps(row), flush=True)
     return rows
@@ -97,7 +109,9 @@ def summarise(rows: list[dict[str, int]]) -> dict[str, object]:
         "pct_days_more_waste": 100.0 * sum(s < 0 for s in saved) / n,
         "pct_days_more_lost": 100.0 * sum(x > 0 for x in lost) / n,
         "pct_days_lower_profit": 100.0 * sum(g < 0 for g in gp) / n,
-        "pct_days_all_three_win": 100.0 * sum(s >= 0 and x <= 0 and g >= 0 for s, x, g in zip(saved, lost, gp, strict=True)) / n,
+        "pct_days_all_three_win": 100.0
+        * sum(s >= 0 and x <= 0 and g >= 0 for s, x, g in zip(saved, lost, gp, strict=True))
+        / n,
         "note": "Synthetic simulation, cluster of 8 merchants; not real-world evidence.",
     }
 
@@ -111,7 +125,9 @@ def main() -> None:
     rows = run(list(range(a.first, a.first + a.seeds)))
     a.out.mkdir(parents=True, exist_ok=True)
     tag = f"{a.first}-{a.first + a.seeds - 1}"
-    (a.out / f"seeds_{tag}.json").write_text(json.dumps({"rows": rows, "summary": summarise(rows)}, indent=1) + "\n")
+    (a.out / f"seeds_{tag}.json").write_text(
+        json.dumps({"rows": rows, "summary": summarise(rows)}, indent=1) + "\n"
+    )
     print(json.dumps(summarise(rows), indent=1))
 
 
