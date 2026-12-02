@@ -10,5 +10,4 @@ backend/*.db-*
 frontend/node_modules/
 frontend/dist/
 models/*.onnx
-models/*.cbm
 models/*.npy
