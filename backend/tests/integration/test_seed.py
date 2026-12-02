@@ -66,3 +66,30 @@ def test_load_reference_postgres(pg_engine) -> None:  # type: ignore[no-untyped-
     assert load_reference(pg_engine, DATA) is True
     with Session(pg_engine) as db:
         assert db.scalar(select(func.count()).select_from(m.SimTruthDemand)) == 440
+
+
+def test_inv10_truth_params_reproduce_reference_table_for_default_seed(sqlite_engine) -> None:  # type: ignore[no-untyped-def]
+    """The simulator redraws day T per seed; the default seed must equal sim_truth_demand."""
+    from datetime import date
+
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from app.config import REPO_ROOT
+    from app.db import models as m
+    from app.sim.truth import daily_truth
+    from tests.integration.helpers import prepared_ref
+
+    ref = prepared_ref(sqlite_engine)
+    d = date(2026, 12, 10)
+    with Session(sqlite_engine) as db:
+        table: dict[str, dict[int, int]] = {}
+        for r in db.scalars(select(m.SimTruthDemand).where(m.SimTruthDemand.date == d)):
+            table.setdefault(r.item_id, {})[r.hour] = r.true_demand
+    for iid, item in ref.items.items():
+        drawn = daily_truth(
+            REPO_ROOT / "data", seed=20261210, item_id=iid, d=d, shares=ref.hourly[item.category]
+        )
+        assert drawn == table[iid]
+    other = daily_truth(REPO_ROOT / "data", seed=7, item_id="I0101", d=d, shares=ref.hourly["com"])
+    assert sum(other.values()) >= 0

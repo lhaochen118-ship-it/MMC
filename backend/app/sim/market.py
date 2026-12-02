@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import models as m
 from app.domain.core import (
     DINNER_BATCH_TIME,
@@ -81,9 +82,9 @@ class SimParams:
     beta: dict[str, float]
 
     @staticmethod
-    def for_session(seed: int, epoch: int, ref: RefData) -> SimParams:
+    def for_session(seed: int, ref: RefData) -> SimParams:
         def factor(*keys: object) -> float:
-            return float(rng_for(seed, epoch, "perturb", *keys).uniform(0.7, 1.3))
+            return float(rng_for(seed, "perturb", *keys).uniform(0.7, 1.3))
 
         return SimParams(
             conv={lv: min(1.0, c * factor("conv", lv.value)) for lv, c in GH_CONV.items()},
@@ -102,7 +103,7 @@ def batch_for(slot: Slot, hold_hours: int) -> Batch | None:
 
 def pickup_time(sess: m.DemoSession, p: m.Preorder, p_pickup: float) -> datetime | None:
     """Deterministic agent pickup instant in [11:00, 13:30), or None for a no-show (§10.4)."""
-    g = rng_for(sess.seed, sess.epoch, "agent_pickup", p.buyer_id, p.item_id, p.service_date.isoformat())
+    g = rng_for(sess.seed, "agent_pickup", p.buyer_id, p.item_id, p.service_date.isoformat())
     if g.random() >= p_pickup:
         return None
     start = at(p.service_date, PICKUP_START)
@@ -130,17 +131,19 @@ def _agent_pickups(
 
 def walkin_demand(db: Session, sess: m.DemoSession, ref: RefData) -> dict[str, dict[int, int]]:
     out: dict[str, dict[int, int]] = {}
+    data_dir = get_settings().data_dir
     for iid in sorted(ref.items):
         setting = db.get(m.ItemSetting, (sess.session_id, iid))
         assert setting is not None
+        item = ref.items[iid]
         out[iid] = hourly_walkin_demand(
-            db,
+            data_dir,
             seed=sess.seed,
-            epoch=sess.epoch,
             item_id=iid,
             d=sess.service_date,
+            shares=ref.hourly[item.category],
             list_price=setting.list_price_vnd,
-            p_ref=ref.items[iid].default_list_price_vnd,
+            p_ref=item.default_list_price_vnd,
         )
     return out
 
@@ -157,13 +160,13 @@ def new_gh_customers(sess: m.DemoSession, params: SimParams, offer: m.GoldenHour
         return 0
     level = PriceLevel(offer.price_level)
     mean = params.beta.get(offer.item_id, 0.0) * params.conv[level]
-    total = int(rng_for(sess.seed, sess.epoch, "gh_new", offer.item_id, level.value).poisson(mean))
+    total = int(rng_for(sess.seed, "gh_new", offer.item_id, level.value).poisson(mean))
     return even_split(total, len(hours))[hours.index(hour)]
 
 
 def switchers(sess: m.DemoSession, params: SimParams, offer: m.GoldenHourOffer, hour: int, walk: int) -> int:
     level = PriceLevel(offer.price_level)
-    g = rng_for(sess.seed, sess.epoch, "gh_switch", offer.item_id, level.value, hour)
+    g = rng_for(sess.seed, "gh_switch", offer.item_id, level.value, hour)
     return int(g.binomial(walk, params.theta[level]))
 
 
@@ -192,7 +195,7 @@ def agent_gh_buy(
             sess,
             buyer_id=buyer,
             lines=[(offer.offer_id, 1, None)],
-            idempotency_key=f"agent:{sess.epoch}:{buyer}",
+            idempotency_key=f"agent:{buyer}",
             now=now,
             is_channel_switch=is_switch,
             enforce_hold_limit=False,  # fresh anonymous buyer each time
@@ -219,7 +222,7 @@ def simulate(db: Session, sess: m.DemoSession, ref: RefData, start: datetime, en
     if not slots:
         return stats
     demand = walkin_demand(db, sess, ref)
-    params = SimParams.for_session(sess.seed, sess.epoch, ref)
+    params = SimParams.for_session(sess.seed, ref)
     pickups = _agent_pickups(db, sess, ref, d)
     for slot in slots:
         for due, p in pickups:

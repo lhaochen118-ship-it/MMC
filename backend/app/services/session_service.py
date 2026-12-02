@@ -74,7 +74,7 @@ def new_pickup_code(db: Session, sess: m.DemoSession, owner: PickupOwner, owner_
     )
     attempt = 0
     while True:
-        g = rng_for(sess.seed, sess.epoch, "pickup", n, attempt)
+        g = rng_for(sess.seed, "pickup_code", n, attempt)
         code = "".join(PICKUP_ALPHABET[int(i)] for i in g.integers(0, len(PICKUP_ALPHABET), size=6))
         if db.get(m.PickupCode, (sess.session_id, code)) is None:
             db.add(

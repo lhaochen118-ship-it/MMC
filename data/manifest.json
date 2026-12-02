@@ -1,5 +1,5 @@
 {
- "dataset_version": "c8379717f57b4634",
+ "dataset_version": "62aeba12df38adf5",
  "seed": 20261210,
  "synthetic": true,
  "counts": {
@@ -16,6 +16,7 @@
   "hold_policy": 5,
   "sales_history": 9600,
   "sim_truth_demand": 440,
+  "sim_truth_params": 40,
   "synthetic_buyers": 40,
   "gh_demand_params": 40,
   "seed_preorders": 85,

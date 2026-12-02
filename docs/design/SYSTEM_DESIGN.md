@@ -1200,7 +1200,7 @@ Tồn tự do (`free_stock`) không lưu riêng mà tính từ sổ suất theo 
 | gross_profit_vnd | int | Tổng doanh thu − giá vốn |
 | baseline_discarded, baseline_gross_profit_vnd | int | Kết quả cách làm thông thường (mô phỏng, mục 10.5) |
 | walk_in_lost | int | ≥ 0. `TrueWalk − walk_in_sold − gh_switched` (khách chuyển kênh đã mua giờ vàng **không** tính là bị lỡ) |
-| baseline_walk_in_lost | int | ≥ 0. `TrueWalk − số suất baseline bán cho **khách vãng lai thật**` (khách từ suất đặt trước quy đổi được tính riêng, không trừ vào đây) |
+| baseline_walk_in_lost | int | ≥ 0. Số khách **không được phục vụ** trong cách làm thông thường = `(TrueWalk − số suất bán cho khách vãng lai thật) + (khách quy đổi từ suất đặt trước − số suất bán cho họ)`. Khách quy đổi bị lỡ cũng là khách bị lỡ: nếu bỏ qua họ, cách làm thông thường được "đệm" miễn phí (họ tiêu thụ suất dư khi ít khách, và không bị tính khi thiếu), so sánh sẽ thiên lệch. Trong thế giới có hệ thống, khách đặt trước luôn có suất nên chỉ khách vãng lai có thể bị lỡ. |
 
 **`idempotency_records`**: (`session_id`, `key`) PK, `endpoint`, `request_hash`, `response_json`, `http_status`, `created_at`. Lưu kết quả lần đầu của mọi POST ghi dữ liệu (BR-25).
 

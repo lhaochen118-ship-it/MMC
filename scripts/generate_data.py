@@ -294,12 +294,24 @@ def _serve(hourly: list[int], cooked: int, hours: list[int]) -> tuple[int, int |
     return sold, None
 
 
+TRUTH_DISPERSION = 10.0
+
+
+def build_truth_params(cal: dict[str, dict]) -> list[dict]:
+    """Generative parameters of day T's hidden walk-in demand: the simulator redraws the day for
+    every session seed (§10.5b); the default seed reproduces ``sim_truth_demand`` exactly."""
+    return [
+        {"item_id": it.item_id, "date": SERVICE_DATE.isoformat(), "mean": expected_demand(it, SERVICE_DATE, cal), "dispersion": TRUTH_DISPERSION}
+        for it in ITEMS
+    ]
+
+
 def build_truth(cal: dict[str, dict]) -> list[dict]:
     rows = []
     merchant_cat = {m[0]: m[2] for m in MERCHANTS}
     for it in ITEMS:
         g = rng_for(SEED, "truth", it.item_id, SERVICE_DATE.isoformat())
-        true = negbin(g, expected_demand(it, SERVICE_DATE, cal), 10.0)
+        true = negbin(g, expected_demand(it, SERVICE_DATE, cal), TRUTH_DISPERSION)
         for h, q in zip(HOURS, hourly_split(g, true, PROFILES[merchant_cat[it.merchant_id]]), strict=True):
             rows.append({"item_id": it.item_id, "date": SERVICE_DATE.isoformat(), "hour": h, "true_demand": q})
     return rows
@@ -426,6 +438,7 @@ def main() -> None:
         "hold_policy": hold,
         "sales_history": build_history(cal),
         "sim_truth_demand": build_truth(cal),
+        "sim_truth_params": build_truth_params(cal),
         "synthetic_buyers": buyers,
         "gh_demand_params": build_gh_params(buyers),
         "seed_preorders": build_seed_preorders(),

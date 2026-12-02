@@ -35,8 +35,12 @@ def test_c01_reset_keeps_id_and_restores_seed(sqlite_engine) -> None:  # type: i
         reset_session(db, s, ref)
         assert s.session_id == sid and s.epoch == 1 and s.phase == "P0"
         assert _count(db, m.IngredientLot, sid) == len(ref.seed_lots)
-        mv = db.scalar(select(func.sum(m.InventoryMovement.qty_delta)).where(m.InventoryMovement.session_id == sid))
-        lots = db.scalar(select(func.sum(m.IngredientLot.qty_remaining)).where(m.IngredientLot.session_id == sid))
+        mv = db.scalar(
+            select(func.sum(m.InventoryMovement.qty_delta)).where(m.InventoryMovement.session_id == sid)
+        )
+        lots = db.scalar(
+            select(func.sum(m.IngredientLot.qty_remaining)).where(m.IngredientLot.session_id == sid)
+        )
         assert mv == lots  # qty_remaining = Σ qty_delta
 
 
@@ -44,4 +48,10 @@ def test_inv06_lunch_free_stock_before_cooking_is_negative_by_definition(sqlite_
     ref = prepared_ref(sqlite_engine)
     with Session(sqlite_engine) as db, db.begin():
         s = create_session(db, ref, 7, None)
-        assert ledger.balance_ok(db, s.session_id, "I0101", s.service_date, __import__("app.domain.enums", fromlist=["Batch"]).Batch.LUNCH)
+        assert ledger.balance_ok(
+            db,
+            s.session_id,
+            "I0101",
+            s.service_date,
+            __import__("app.domain.enums", fromlist=["Batch"]).Batch.LUNCH,
+        )

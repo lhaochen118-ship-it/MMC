@@ -23,6 +23,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "huggingface-hub>=0.26",
+    "ml-dtypes>=0.7.0",
     "mypy>=1.13",
     "onnx>=1.17",
     "pandas>=2.2",
@@ -49,4 +50,4 @@ python_version = "3.12"
 strict = true
 ignore_missing_imports = true
 plugins = []
-files = ["app/domain", "app/ai"]
+files = ["app/domain", "app/ai", "app/services", "app/sim"]

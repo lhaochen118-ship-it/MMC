@@ -125,6 +125,8 @@ class CookItemIn:
     walk_dinner_scenarios: tuple[int, ...]  # W_D^s, length S
     gh_scenarios: tuple[int, ...]  # G^s (0s if not eligible), length S
     bom: dict[str, int]  # ingredient_id -> base units per portion
+    shortage_cost_vnd: int = 0  # μ: goodwill cost of one turned-away walk-in customer (§7.7)
+    waste_penalty_vnd: int | None = None  # λ per discarded portion; None = κ/2 (§7.7)
 
 
 @dataclass(frozen=True)

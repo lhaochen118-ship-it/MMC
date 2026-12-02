@@ -1,7 +1,7 @@
 {
  "name": "d1_walk_in",
- "model_version": "d1-cbmq-20261208-cfeae542",
- "dataset_version": "c8379717f57b4634",
+ "model_version": "d1-cbmq-20261208-362f6187",
+ "dataset_version": "62aeba12df38adf5",
  "trained_until_date": "2026-12-08",
  "synthetic": true,
  "selected_method": "catboost_global",
@@ -134,7 +134,7 @@
  },
  "artifact": {
   "file": "forecast.cbm",
-  "sha256": "cfeae542fc99f8b76724148200885105b8d51c837a4c8102b84295a0ea2abd29",
+  "sha256": "362f61870e319c4f876bd4303a75f7c7411f21c67085e99c73bfa60474be8757",
   "size_bytes": 455300
  }
 }

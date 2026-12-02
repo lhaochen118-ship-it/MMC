@@ -9,5 +9,4 @@ backend/*.db-*
 .env
 frontend/node_modules/
 frontend/dist/
-models/*.onnx
 models/*.npy
