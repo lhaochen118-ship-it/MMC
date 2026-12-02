@@ -175,3 +175,10 @@ def validate_item_settings(p: int, p_pre: int, f: int) -> list[str]:
     if not 0 < f <= p:
         errors.append("BR-01: 0 < floor_price_vnd <= list_price_vnd")
     return errors
+
+
+# ---------------------------------------------------------------- golden-hour demand (assumptions, §10.3)
+GH_CONV: dict[PriceLevel, float] = {PriceLevel.L80: 0.35, PriceLevel.L70: 0.55, PriceLevel.L60: 0.75}
+GH_THETA: dict[PriceLevel, float] = {PriceLevel.L80: 0.10, PriceLevel.L70: 0.15, PriceLevel.L60: 0.20}
+LAMBDA_WASTE_FACTOR = 0.5  # λ = 0.5 κ (§7.7)
+SCENARIOS = 200  # S (§7.5)

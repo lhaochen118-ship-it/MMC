@@ -1376,7 +1376,7 @@ TrueWalk(i, t) ~ NegBin(mean = μᵢ · dow(t) · rain(t) · trendᵢ(t) · pric
 
 Tất cả là **tham số giả định**; khi triển khai thật, MoMo ước lượng từ dữ liệu giao dịch.
 
-- **Mức quan tâm** `βᵢ` (số khách mới có thể quan tâm món i trong cả khung giờ vàng) lưu ở bảng tham chiếu `gh_demand_params(item_id, beta, is_assumption = true)`, tính một lần khi sinh dữ liệu: `βᵢ = 0,5 × Σ_{b ∈ Bᵢ} p_golden_hour_b / n_b`, với `Bᵢ` = người mua mô phỏng mà sở thích **không loại** món i (không vi phạm dị ứng/không cay/chay của họ) và `n_b` = số món trong cụm mà b không loại; nhờ chia cho `n_b`, mỗi người mua đóng góp tổng cộng `0,5 × p_golden_hour_b` cho cả cụm (không bị nhân theo số món). Làm tròn 2 chữ số.
+- **Mức quan tâm** `βᵢ` (số khách mới có thể quan tâm món i trong cả khung giờ vàng) lưu ở bảng tham chiếu `gh_demand_params(item_id, beta, is_assumption = true)`, tính một lần khi sinh dữ liệu: `βᵢ = 0,5 × K × Σ_{b ∈ Bᵢ} p_golden_hour_b / n_b`, với `K = 20` = số người thật mà mỗi người mua mô phỏng đại diện (giả định), với `Bᵢ` = người mua mô phỏng mà sở thích **không loại** món i (không vi phạm dị ứng/không cay/chay của họ) và `n_b` = số món trong cụm mà b không loại; nhờ chia cho `n_b`, mỗi người mua đóng góp tổng cộng `0,5 × p_golden_hour_b` cho cả cụm (không bị nhân theo số món). Làm tròn 2 chữ số.
 - **Theo mức giá** (khóa theo mức, không theo % giảm thực sau làm tròn):
 
 | Mức giá ℓ | conv(ℓ) | θ(ℓ) |
@@ -1393,7 +1393,7 @@ Tất cả là **tham số giả định**; khi triển khai thật, MoMo ước
 
 | Tác nhân | Hành vi |
 |---|---|
-| Người mua | Gói bữa trưa: đã có sẵn trong dữ liệu khởi tạo cho ngày T. **Đặt trong ngày:** mỗi người mua đặt với xác suất `p_same_day`; khung đặt chọn theo tỉ lệ số giờ (20:00–06:00: 10/14, 06:00–10:00: 4/14) và thực hiện khi vào P3 hoặc P4 tương ứng; món = top-1 của G1 với sở thích của người đó và ngân sách `lunch_budget_vnd`, bị từ chối (BR-07/BR-09) thì thử tiếp top-2, top-3, sau đó bỏ. Khách giờ vàng theo mô hình mục 10.3. Đến lấy suất đặt trước với xác suất `p_pickup` của người đó. Lượt đến lấy của tác nhân được tự xác nhận ở mọi quán, kể cả M01 (nhãn `auto_agent`). |
+| Người mua | **Gói bữa trưa** của ngày T: có sẵn trong dữ liệu khởi tạo, số suất mỗi món ~ `Poisson(λ_plan,i)` (cùng tỉ lệ với kênh `preorder_meal_plan` của lịch sử, không vượt `cap_pre`), người mua ẩn danh `pre_<item>_<n>`. **Đặt trong ngày:** mỗi món ~ `Poisson(λ_sd,i)` suất (cùng tỉ lệ với kênh `preorder_same_day`), chia theo tỉ lệ số giờ của hai khung (20:00–06:00: 10/14, 06:00–10:00: 4/14) bằng phân phối nhị thức, thực hiện khi vào P3/P4 qua dịch vụ UC-B03 với người mua ẩn danh `sd_<item>_<n>`; bị từ chối (BR-07/BR-09) thì bỏ. Nhờ cùng tỉ lệ với lịch sử, dự báo D2 không bị lệch hệ thống. Khách giờ vàng theo mô hình mục 10.3. Người mua ẩn danh đến lấy với xác suất `p̄_pickup` (trung bình của `synthetic_buyers`); 40 người mua mô phỏng có hồ sơ chỉ dùng để tính `βᵢ`. Lượt đến lấy của tác nhân được tự xác nhận ở mọi quán, kể cả M01 (nhãn `auto_agent`). |
 | Quán M02–M08 | Tự xác nhận nhu cầu đề xuất; duyệt kế hoạch nấu đề xuất; báo đúng tồn; đăng giờ vàng theo phương án đề xuất. Có nhãn `auto_agent`. |
 | Thị trường | Mỗi khoảng giờ: khách vãng lai đến theo `sim_truth_demand`, mua nếu còn tồn tự do (cạn hàng → mất khách); trong 18–21 giờ áp dụng chuyển kênh θ nếu có giờ vàng. |
 
