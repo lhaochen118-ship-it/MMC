@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SmartMarket AI — Giờ vàng chống lãng phí</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pri:#A50064; --pri-soft:#F5E9F1; --pri-line:#E7C4DA;
+    --ok:#168674; --ok-soft:#EAF6F3; --ok-line:#BFE0D9;
+    --blue:#2563EB; --amber:#D97706;
+    --ink:#1F1A24; --mute:#5E5866; --line:#E4E1E8; --surface:#F8F7FA;
+  }
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;color:var(--ink);
+    font-family:"Be Vietnam Pro","Inter",sans-serif;font-size:9.1pt;line-height:1.38;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:210mm;height:297mm;padding:11mm 13mm 9mm;position:relative;overflow:hidden;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+  h1{font-size:23pt;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.3px}
+  h2{font-size:12pt;margin:0 0 1.8mm;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:2.5mm}
+  h2 .n{display:inline-grid;place-items:center;width:6.2mm;height:6.2mm;border-radius:50%;background:var(--pri);color:#fff;font-size:9pt;font-weight:700}
+  p{margin:0 0 1.6mm}
+  .muted{color:var(--mute)}
+  .small{font-size:8.2pt}
+  section{margin-bottom:3.2mm}
+
+  /* header */
+  .hero{background:linear-gradient(120deg,#A50064 0%,#7A0C5A 100%);color:#fff;border-radius:4mm;padding:5.2mm 7mm 4.8mm;margin-bottom:3.6mm;position:relative;overflow:hidden}
+  .hero .eyebrow{font-size:8.2pt;letter-spacing:.9px;text-transform:uppercase;opacity:.85;font-weight:600}
+  .hero h1{margin:1.6mm 0 1.8mm}
+  .hero .lead{font-size:10.3pt;max-width:178mm;opacity:.96}
+  .hero .tags{margin-top:2.4mm;display:flex;gap:2mm;flex-wrap:wrap}
+  .hero .tag{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:10mm;padding:.8mm 3mm;font-size:8pt;font-weight:500}
+  .hero .deco{position:absolute;right:-14mm;top:-14mm;width:58mm;height:58mm;border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero .deco2{position:absolute;right:16mm;bottom:-22mm;width:40mm;height:40mm;border-radius:50%;background:rgba(255,255,255,.06)}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+  .card{border:1px solid var(--line);border-radius:3mm;padding:2.5mm 3.2mm;background:#fff}
+  .card h3{margin:0 0 1.2mm;font-size:9.8pt;font-weight:700}
+  .card p{margin:0;font-size:8.6pt;color:#3d3744}
+  .card .ico{font-size:8pt;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.6px;margin-bottom:.8mm}
+
+  .steps{display:grid;grid-template-columns:1fr 6mm 1fr 6mm 1fr;align-items:stretch}
+  .step{background:var(--surface);border-radius:3mm;padding:2.5mm 3.2mm;border-top:1.2mm solid var(--pri)}
+  .step.s2{border-top-color:var(--amber)} .step.s3{border-top-color:var(--ok)}
+  .step .k{font-size:7.8pt;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+  .step h3{margin:.6mm 0 1mm;font-size:10.2pt}
+  .step p{margin:0;font-size:8.5pt;color:#3d3744}
+  .arrow{display:grid;place-items:center;color:#B7B0BE;font-size:13pt;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:8.5pt}
+  th,td{text-align:left;vertical-align:top;padding:1.2mm 2mm;border-bottom:1px solid var(--line)}
+  th{background:var(--surface);font-weight:700;font-size:8.2pt;color:#403946}
+  td b{font-weight:700}
+  .t-pri{color:var(--pri);font-weight:700}
+
+  .callout{border-radius:3mm;padding:2.6mm 3.6mm;background:var(--pri-soft);border:1px solid var(--pri-line)}
+  .callout.ok{background:var(--ok-soft);border-color:var(--ok-line)}
+  .callout h3{margin:0 0 1.2mm;font-size:10pt}
+  .callout p{margin:0;font-size:8.7pt}
+  .ns{display:flex;align-items:center;gap:4mm}
+  .ns .big{font-size:15pt;font-weight:800;color:var(--pri);line-height:1.1}
+
+  ul.tight{margin:0;padding-left:4.2mm} ul.tight li{margin:0 0 .9mm;font-size:8.6pt}
+  .pill{display:inline-block;border-radius:8mm;padding:.2mm 2mm;font-size:7.4pt;font-weight:700;color:#fff;vertical-align:1px}
+  .pH{background:var(--pri)} .pG{background:var(--ok)} .pD{background:var(--blue)} .pT{background:var(--amber)}
+
+  .figure{border:1px solid var(--line);border-radius:3mm;padding:2mm 2mm 1mm;background:#fff}
+  .figure svg{display:block;width:100%;height:auto}
+  .caption{font-size:7.8pt;color:var(--mute);margin-top:1.2mm;text-align:center}
+
+  .foot{position:absolute;left:13mm;right:13mm;bottom:5.5mm;display:flex;justify-content:space-between;font-size:7.4pt;color:#8A8492;border-top:1px solid var(--line);padding-top:1.6mm}
+  .pagehead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--pri);padding-bottom:1.8mm;margin-bottom:3.6mm}
+  .pagehead .t{font-size:15pt;font-weight:800}
+  .pagehead .s{font-size:8.4pt;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div class="page">
+  <div class="hero">
+    <div class="deco"></div><div class="deco2"></div>
+    <div class="eyebrow">SmartMarket AI · Đề xuất ý tưởng sản phẩm</div>
+    <h1>Giờ vàng chống lãng phí</h1>
+    <div class="lead">Trợ lý AI hai phía: giúp tiểu thương đồ ăn – thức uống <b>biết trước</b> món nào sẽ dư và bán hết nó, giúp người mua <b>ăn ngon đúng ngân sách</b> chỉ bằng một câu nói tiếng Việt.</div>
+    <div class="tags">
+      <span class="tag">Chủ đề: Trợ lý AI (mua sắm + bán hàng)</span>
+      <span class="tag">MoMo Tech Contest 2026</span>
+      <span class="tag">Người dùng: tiểu thương F&amp;B · sinh viên · dân văn phòng</span>
+    </div>
+  </div>
+
+  <section>
+    <h2><span class="n">1</span>Vấn đề thực tế</h2>
+    <div class="grid3">
+      <div class="card"><div class="ico">Tiểu thương</div><h3>Chuẩn bị theo cảm tính</h3>
+        <p>Làm nhiều thì cuối ngày dư phải bỏ, làm ít thì hết hàng mất khách. Không có thời gian ghi chép, không có công cụ phân tích.</p></div>
+      <div class="card"><div class="ico">Người mua</div><h3>Muốn ngon mà phải rẻ</h3>
+        <p>Mất thời gian so sánh nhiều quán; ưu đãi trên các app hiện có không khớp nhu cầu cụ thể (ngân sách, khẩu vị, dị ứng).</p></div>
+      <div class="card"><div class="ico">Thị trường</div><h3>Cung – cầu lệch giờ</h3>
+        <p>Đồ ăn còn tốt bị bỏ đi mỗi tối, trong khi ngay gần đó có người sẵn sàng mua với giá thấp hơn — hai bên không gặp nhau đúng lúc.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Giải pháp trong 3 bước</h2>
+    <div class="steps">
+      <div class="step"><div class="k">Bước 1 · Buổi sáng</div><h3>Dự báo trước</h3>
+        <p>Quán nói tình hình (“còn 20 hộp cơm gà”). AI dự báo nhu cầu từng món và đề xuất <b>nên chuẩn bị bao nhiêu</b>.</p></div>
+      <div class="arrow">→</div>
+      <div class="step s2"><div class="k">Bước 2 · 16:00</div><h3>Đề xuất giờ vàng</h3>
+        <p>AI phát hiện món sắp dư, tính <b>số suất, giá giảm (không dưới giá sàn) và khung giờ</b>. Chủ quán duyệt một chạm.</p></div>
+      <div class="arrow">→</div>
+      <div class="step s3"><div class="k">Bước 3 · 17:00–21:00</div><h3>Kết nối đúng người</h3>
+        <p>Người mua nói “tối nay 2 người, 80k, không cay”. AI gợi ý đúng món đang giờ vàng gần đó, giải thích lý do, <b>đặt giữ</b> khi người dùng xác nhận.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Giá trị cho cả ba bên</h2>
+    <table>
+      <tr><th style="width:21%">Đối tượng</th><th style="width:42%">Nhận được gì</th><th>Vì sao quay lại</th></tr>
+      <tr><td><b>Người mua</b></td><td>Món phù hợp ngân sách và khẩu vị, rẻ hơn giá thường, không phải tự so sánh</td><td>Thói quen “săn giờ vàng” mỗi tối; thấy rõ số tiền đã tiết kiệm</td></tr>
+      <tr><td><b>Tiểu thương</b></td><td>Biết nên làm bao nhiêu; hàng dư thành doanh thu thay vì bỏ đi; có thêm khách mới</td><td>Lời khuyên mỗi ngày một chính xác hơn nhờ học từ kết quả bán</td></tr>
+      <tr><td><b>MoMo</b> <span class="muted small">(tầm nhìn)</span></td><td>Thêm giao dịch nhỏ, tần suất mở app khung 17–21h, tiểu thương gắn bó với hệ sinh thái</td><td>Hiệu ứng mạng: nhiều người mua → nhiều quán tham gia → nhiều ưu đãi hơn</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Khác biệt so với giải pháp hiện có</h2>
+    <table>
+      <tr><th style="width:30%">Giải pháp hiện có</th><th style="width:33%">Hạn chế</th><th>Cách SmartMarket AI làm khác</th></tr>
+      <tr><td>App giao đồ ăn, app khuyến mãi</td><td>Ưu đãi do quán tự đặt, không dựa trên hàng dư thực tế</td><td>Ưu đãi được <b>tính từ lượng dư dự báo</b>, luôn giữ giá sàn của quán</td></tr>
+      <tr><td>Mô hình bán đồ ăn dư cuối ngày (đã phổ biến ở nước ngoài)</td><td>Quán phải tự đăng khi đã dư; không giúp chuẩn bị đúng lượng</td><td>AI <b>dự báo trước</b> và tối ưu cả lượng chuẩn bị lẫn lượng bán giờ vàng</td></tr>
+      <tr><td>Chatbot AI thông thường</td><td>Trả lời bằng văn bản, có thể bịa giá hoặc món</td><td>AI <b>ra quyết định có ràng buộc</b>: số lượng, giá, tồn kho lấy từ dữ liệu thật</td></tr>
+    </table>
+  </section>
+
+  <div class="callout ns">
+    <div style="flex:0 0 58mm">
+      <div class="small muted" style="font-weight:600;letter-spacing:.5px;text-transform:uppercase">Chỉ số North Star</div>
+      <div class="big">Số suất ăn được “giải cứu” mỗi tuần</div>
+    </div>
+    <p>Một con số gói cả ba giá trị: tiểu thương có thêm doanh thu, người mua tiết kiệm tiền, MoMo có thêm giao dịch. Các lợi ích nêu trong tài liệu là <b>giả thuyết cần kiểm chứng</b> qua phỏng vấn, khảo sát và người dùng thử — chưa phải kết quả đo thực tế.</p>
+  </div>
+
+  <div class="foot"><span>SmartMarket AI · Đề xuất ý tưởng · 02/12/2026 · Sản phẩm độc lập, không phải sản phẩm chính thức của MoMo</span><span>Trang 1/3</span></div>
+</div>
+
+<!-- ============ PAGE 2 ============ -->
+<div class="page">
+  <div class="pagehead"><span class="t">Sơ đồ Use Case &amp; AI Core</span><span class="s">Ai làm gì — và AI giúp ở đâu</span></div>
+
+  <div class="figure" style="padding:1mm 9mm 0">
+  <svg viewBox="0 0 760 600" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, Inter, sans-serif">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E5866"/></marker>
+    </defs>
+    <!-- system boundary -->
+    <rect x="120" y="8" width="520" height="584" rx="14" fill="#fff" stroke="#A50064" stroke-width="1.6"/>
+    <text x="380" y="30" text-anchor="middle" font-size="12.5" font-weight="800" fill="#A50064" letter-spacing=".6">HỆ THỐNG SMARTMARKET AI</text>
+
+    <!-- seller group -->
+    <rect x="135" y="42" width="240" height="288" rx="10" fill="#FBF3F8" stroke="#E7C4DA"/>
+    <text x="255" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#A50064" letter-spacing=".5">TRỢ LÝ BÁN HÀNG</text>
+    <!-- buyer group -->
+    <rect x="385" y="42" width="240" height="288" rx="10" fill="#EEF7F5" stroke="#BFE0D9"/>
+    <text x="505" y="62" text-anchor="middle" font-size="10.5" font-weight="800" fill="#168674" letter-spacing=".5">TRỢ LÝ MUA SẮM</text>
+
+    <!-- actor lines seller -->
+    <g stroke="#9C95A3" stroke-width="1.1">
+      <line x1="78" y1="172" x2="155" y2="100"/><line x1="78" y1="172" x2="155" y2="150"/><line x1="78" y1="172" x2="155" y2="200"/><line x1="78" y1="172" x2="155" y2="250"/><line x1="78" y1="172" x2="155" y2="300"/>
+      <line x1="682" y1="172" x2="605" y2="100"/><line x1="682" y1="172" x2="605" y2="150"/><line x1="682" y1="172" x2="605" y2="200"/><line x1="682" y1="172" x2="605" y2="250"/><line x1="682" y1="172" x2="605" y2="300"/>
+      <line x1="78" y1="372" x2="240" y2="375"/>
+      <path d="M78,378 Q300,422 440,380" fill="none"/>
+    </g>
+
+    <!-- seller UCs -->
+    <g font-size="10.3" fill="#1F1A24">
+      <ellipse cx="255" cy="100" rx="100" ry="21" fill="#fff" stroke="#C9739F"/>
+      <text x="247" y="97" text-anchor="middle" font-weight="700">Cập nhật món &amp; tồn kho</text><text x="247" y="110" text-anchor="middle" font-size="8.6" fill="#5E5866">bằng câu nói tự nhiên</text>
+      <ellipse cx="255" cy="150" rx="100" ry="21" fill="#fff" stroke="#C9739F"/>
+      <text x="247" y="147" text-anchor="middle" font-weight="700">Xem dự báo nhu cầu</text><text x="247" y="160" text-anchor="middle" font-size="8.6" fill="#5E5866">ngày mai, theo khoảng</text>
+      <ellipse cx="255" cy="200" rx="100" ry="21" fill="#fff" stroke="#C9739F"/>
+      <text x="247" y="197" text-anchor="middle" font-weight="700">Nhận kế hoạch chuẩn bị</text><text x="247" y="210" text-anchor="middle" font-size="8.6" fill="#5E5866">tối ưu theo ngân sách</text>
+      <ellipse cx="255" cy="250" rx="100" ry="21" fill="#fff" stroke="#A50064" stroke-width="1.6"/>
+      <text x="247" y="247" text-anchor="middle" font-weight="700">Duyệt &amp; đăng giờ vàng</text><text x="247" y="260" text-anchor="middle" font-size="8.6" fill="#5E5866">giá luôn ≥ giá sàn</text>
+      <ellipse cx="255" cy="300" rx="100" ry="21" fill="#fff" stroke="#C9739F"/>
+      <text x="255" y="297" text-anchor="middle" font-weight="700">Xem đơn giữ &amp; doanh thu</text><text x="255" y="310" text-anchor="middle" font-size="8.6" fill="#5E5866">tồn kho tự cập nhật</text>
+    </g>
+    <!-- buyer UCs -->
+    <g font-size="10.3" fill="#1F1A24">
+      <ellipse cx="505" cy="100" rx="100" ry="21" fill="#fff" stroke="#6DB5A6"/>
+      <text x="497" y="97" text-anchor="middle" font-weight="700">Nói nhu cầu bằng tiếng Việt</text><text x="497" y="110" text-anchor="middle" font-size="8.6" fill="#5E5866">“2 người, 80k, không cay”</text>
+      <ellipse cx="505" cy="150" rx="100" ry="21" fill="#fff" stroke="#6DB5A6"/>
+      <text x="497" y="147" text-anchor="middle" font-weight="700">Trả lời khi AI hỏi lại</text><text x="497" y="160" text-anchor="middle" font-size="8.6" fill="#5E5866">chỉ khi thiếu thông tin</text>
+      <ellipse cx="505" cy="200" rx="100" ry="21" fill="#fff" stroke="#6DB5A6" stroke-dasharray="4 3"/>
+      <text x="497" y="197" text-anchor="middle" font-weight="700">Chọn combo vừa ngân sách</text><text x="497" y="210" text-anchor="middle" font-size="8.6" fill="#5E5866">mở rộng (P1)</text>
+      <ellipse cx="505" cy="250" rx="100" ry="21" fill="#fff" stroke="#168674" stroke-width="1.6"/>
+      <text x="497" y="247" text-anchor="middle" font-weight="700">Xem gợi ý kèm lý do</text><text x="497" y="260" text-anchor="middle" font-size="8.6" fill="#5E5866">đúng món, đang giờ vàng</text>
+      <ellipse cx="505" cy="300" rx="100" ry="21" fill="#fff" stroke="#6DB5A6"/>
+      <text x="505" y="297" text-anchor="middle" font-weight="700">Đặt giữ món</text><text x="505" y="310" text-anchor="middle" font-size="8.6" fill="#5E5866">người dùng xác nhận</text>
+    </g>
+
+    <!-- AI badges -->
+    <g font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">
+      <circle cx="339" cy="100" r="8" fill="#A50064"/><text x="339" y="103">H</text>
+      <circle cx="339" cy="150" r="8" fill="#2563EB"/><text x="339" y="153">D</text>
+      <circle cx="339" cy="200" r="8" fill="#D97706"/><text x="339" y="203">T</text>
+      <circle cx="339" cy="250" r="8" fill="#D97706"/><text x="339" y="253">T</text>
+      <circle cx="589" cy="100" r="8" fill="#A50064"/><text x="589" y="103">H</text>
+      <circle cx="589" cy="150" r="8" fill="#A50064"/><text x="589" y="153">H</text>
+      <circle cx="589" cy="200" r="8" fill="#D97706"/><text x="589" y="203">T</text>
+      <circle cx="589" cy="250" r="8" fill="#168674"/><text x="589" y="253">G</text>
+    </g>
+
+    <!-- cross-side sync -->
+    <line x1="356" y1="250" x2="403" y2="250" stroke="#5E5866" stroke-width="1.4" marker-end="url(#ah)"/>
+    <rect x="359" y="232" width="42" height="13" rx="6.5" fill="#1F1A24"/><text x="380" y="241.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="#fff">ưu đãi</text>
+    <line x1="404" y1="300" x2="357" y2="300" stroke="#5E5866" stroke-width="1.4" marker-end="url(#ah)"/>
+    <rect x="359" y="282" width="42" height="13" rx="6.5" fill="#1F1A24"/><text x="380" y="291.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="#fff">đơn giữ</text>
+
+    <!-- admin -->
+    <rect x="135" y="342" width="490" height="56" rx="10" fill="#F6F6F9" stroke="#DDDDE6"/>
+    <text x="146" y="366" font-size="8.4" font-weight="800" fill="#5E5866" letter-spacing=".4">DÙNG THỬ</text>
+    <text x="146" y="378" font-size="8.4" font-weight="800" fill="#5E5866" letter-spacing=".4">&amp; QUẢN TRỊ</text>
+    <ellipse cx="330" cy="372" rx="90" ry="17" fill="#fff" stroke="#A9A3B0"/><text x="330" y="376" text-anchor="middle" font-size="10" font-weight="700">Vào phiên dùng thử 1 chạm</text>
+    <ellipse cx="530" cy="372" rx="90" ry="17" fill="#fff" stroke="#A9A3B0"/><text x="530" y="376" text-anchor="middle" font-size="10" font-weight="700">Đặt lại dữ liệu mẫu</text>
+
+    <!-- AI core band -->
+    <rect x="135" y="410" width="490" height="112" rx="10" fill="#2A1F2D"/>
+    <text x="380" y="429" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" letter-spacing=".5">AI CORE — nằm bên trong hệ thống, chỉ đọc dữ liệu và đề xuất</text>
+    <g font-size="9.6">
+      <rect x="143" y="440" width="114" height="72" rx="7" fill="#fff"/>
+      <circle cx="158" cy="455" r="8" fill="#A50064"/><text x="158" y="458" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">H</text>
+      <text x="171" y="458" font-weight="800" fill="#1F1A24">Hiểu tiếng Việt</text>
+      <text x="150" y="477" font-size="8.6" font-weight="600" fill="#A50064">LLM + JSON schema</text>
+      <text x="150" y="491" font-size="8.2" fill="#5E5866">câu nói → dữ liệu</text>
+      <text x="150" y="503" font-size="8.2" fill="#5E5866">có cấu trúc</text>
+
+      <rect x="265" y="440" width="114" height="72" rx="7" fill="#fff"/>
+      <circle cx="280" cy="455" r="8" fill="#168674"/><text x="280" y="458" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">G</text>
+      <text x="293" y="458" font-weight="800" fill="#1F1A24">Gợi ý ngữ nghĩa</text>
+      <text x="272" y="477" font-size="8.6" font-weight="600" fill="#168674">E5 + bộ lọc cứng</text>
+      <text x="272" y="491" font-size="8.2" fill="#5E5866">nhu cầu → món</text>
+      <text x="272" y="503" font-size="8.2" fill="#5E5866">phù hợp, xếp hạng</text>
+
+      <rect x="387" y="440" width="114" height="72" rx="7" fill="#fff"/>
+      <circle cx="402" cy="455" r="8" fill="#2563EB"/><text x="402" y="458" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">D</text>
+      <text x="415" y="458" font-weight="800" fill="#1F1A24">Dự báo nhu cầu</text>
+      <text x="394" y="477" font-size="8.6" font-weight="600" fill="#2563EB">CatBoost P10–P90</text>
+      <text x="394" y="491" font-size="8.2" fill="#5E5866">lịch sử bán →</text>
+      <text x="394" y="503" font-size="8.2" fill="#5E5866">khoảng nhu cầu</text>
+
+      <rect x="509" y="440" width="108" height="72" rx="7" fill="#fff"/>
+      <circle cx="524" cy="455" r="8" fill="#D97706"/><text x="524" y="458" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">T</text>
+      <text x="537" y="458" font-weight="800" fill="#1F1A24">Tối ưu</text>
+      <text x="516" y="477" font-size="8.6" font-weight="600" fill="#D97706">OR-Tools CP-SAT</text>
+      <text x="516" y="491" font-size="8.2" fill="#5E5866">→ số lượng, giá,</text>
+      <text x="516" y="503" font-size="8.2" fill="#5E5866">khung giờ</text>
+    </g>
+
+    <!-- shared data -->
+    <rect x="135" y="532" width="490" height="50" rx="10" fill="#F5E9F1" stroke="#C9739F" stroke-dasharray="5 3"/>
+    <text x="380" y="551" text-anchor="middle" font-size="9.4" font-weight="800" fill="#1F1A24">DỮ LIỆU DÙNG CHUNG: món · tồn kho · giá sàn · ưu đãi · đơn giữ · lịch sử bán</text>
+    <text x="380" y="568" text-anchor="middle" font-size="8.5" fill="#5E5866">Giá và tồn kho chỉ lấy từ đây — mọi thay đổi do người dùng xác nhận và hệ thống kiểm tra lại</text>
+
+    <!-- actors -->
+    <g stroke="#1F1A24" stroke-width="2" fill="none" stroke-linecap="round">
+      <circle cx="62" cy="142" r="11" fill="#FBF3F8" stroke="#A50064"/>
+      <line x1="62" y1="153" x2="62" y2="184" stroke="#A50064"/><line x1="44" y1="166" x2="80" y2="166" stroke="#A50064"/>
+      <line x1="62" y1="184" x2="50" y2="204" stroke="#A50064"/><line x1="62" y1="184" x2="74" y2="204" stroke="#A50064"/>
+      <circle cx="698" cy="142" r="11" fill="#EEF7F5" stroke="#168674"/>
+      <line x1="698" y1="153" x2="698" y2="184" stroke="#168674"/><line x1="680" y1="166" x2="716" y2="166" stroke="#168674"/>
+      <line x1="698" y1="184" x2="686" y2="204" stroke="#168674"/><line x1="698" y1="184" x2="710" y2="204" stroke="#168674"/>
+      <circle cx="62" cy="342" r="11" fill="#F6F6F9" stroke="#5E5866"/>
+      <line x1="62" y1="353" x2="62" y2="384" stroke="#5E5866"/><line x1="44" y1="366" x2="80" y2="366" stroke="#5E5866"/>
+      <line x1="62" y1="384" x2="50" y2="404" stroke="#5E5866"/><line x1="62" y1="384" x2="74" y2="404" stroke="#5E5866"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="62" y="222" font-size="11" font-weight="800" fill="#A50064">Người bán</text>
+      <text x="62" y="235" font-size="8.4" fill="#5E5866">tiểu thương F&amp;B</text>
+      <text x="698" y="222" font-size="11" font-weight="800" fill="#168674">Người mua</text>
+      <text x="698" y="235" font-size="8.4" fill="#5E5866">sinh viên,</text>
+      <text x="698" y="246" font-size="8.4" fill="#5E5866">dân văn phòng</text>
+      <text x="62" y="422" font-size="11" font-weight="800" fill="#1F1A24">Giám khảo</text>
+      <text x="62" y="435" font-size="8.4" fill="#5E5866">/ Admin</text>
+    </g>
+  </svg>
+  </div>
+  <div class="caption">Hình 1. Use Case tổng thể. Chữ cái trên mỗi use case cho biết mô-đun AI tham gia: <span class="pill pH">H</span> Hiểu tiếng Việt · <span class="pill pG">G</span> Gợi ý · <span class="pill pD">D</span> Dự báo · <span class="pill pT">T</span> Tối ưu. Viền nét đứt = tính năng mở rộng (P1).</div>
+
+  <section style="margin-top:3.4mm">
+    <h2><span class="n">5</span>AI Core: đầu vào → xử lý → đầu ra</h2>
+    <table>
+      <tr><th style="width:13%">Mô-đun</th><th style="width:21%">Đầu vào</th><th style="width:31%">Cách xử lý</th><th style="width:19%">Đầu ra</th><th>Baseline</th></tr>
+      <tr><td><span class="pill pH">H</span> <b>Hiểu</b></td><td>Câu tiếng Việt (có/không dấu, “35k”)</td><td>LLM xuất JSON theo schema, kiểm tra hợp lệ; thiếu thông tin thì hỏi lại hoặc dùng form</td><td>Ngân sách, số người, món, điều kiện bắt buộc</td><td>Regex + từ khóa</td></tr>
+      <tr><td><span class="pill pG">G</span> <b>Gợi ý</b></td><td>Nhu cầu đã hiểu + món đang bán</td><td>Lọc cứng (ngân sách, còn hàng, giờ bán an toàn, dị ứng) → tương đồng E5 → điểm xếp hạng</td><td>Top-5 món kèm lý do, số tiền tiết kiệm</td><td>TF-IDF / từ khóa</td></tr>
+      <tr><td><span class="pill pD">D</span> <b>Dự báo</b></td><td>Lịch sử bán, thứ, giá, ưu đãi, hết hàng</td><td>CatBoost chung cho nhiều quán (quán mới vẫn có dự báo)</td><td>Nhu cầu P10 / P50 / P90 từng món</td><td>TB 7 ngày; cùng thứ tuần trước</td></tr>
+      <tr><td><span class="pill pT">T</span> <b>Tối ưu</b></td><td>Dự báo, tồn kho, giá vốn, giá bán, giá sàn, ngân sách</td><td>CP-SAT trên nhiều kịch bản nhu cầu</td><td>Lượng chuẩn bị; số suất, giá, giờ của giờ vàng; lãi kỳ vọng</td><td>Tham lam; làm theo trung bình</td></tr>
+    </table>
+  </section>
+
+  <div class="callout">
+    <h3>Điểm sáng tạo: hai phía được nối bằng toán tối ưu, không chỉ bằng chatbot</h3>
+    <p>Không có giờ vàng, suất dư là lỗ nguyên giá vốn nên quán làm ít và dễ hết hàng. Có giờ vàng, hàng dư vẫn thu lại tiền, nên bộ tối ưu tính lại <b>nên chuẩn bị bao nhiêu</b> và <b>giữ bao nhiêu suất cho giờ vàng</b>. Ví dụ giả lập: cơm giá 40.000đ, giá vốn 23.000đ, bán giờ vàng 30.000đ → người mua tiết kiệm 10.000đ/suất, quán vẫn lãi 7.000đ/suất thay vì mất 23.000đ nếu bỏ đi.</p>
+  </div>
+
+  <div class="foot"><span>SmartMarket AI · Đề xuất ý tưởng · 02/12/2026</span><span>Trang 2/3</span></div>
+</div>
+
+<!-- ============ PAGE 3 ============ -->
+<div class="page">
+  <div class="pagehead"><span class="t">Workflow một ngày vận hành</span><span class="s">Người bán · AI · Người mua phối hợp thế nào</span></div>
+
+  <div class="figure">
+  <svg viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, Inter, sans-serif">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A4350"/></marker>
+      <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A50064"/></marker>
+    </defs>
+    <!-- phase header -->
+    <g font-size="9.2" font-weight="800" text-anchor="middle">
+      <rect x="80" y="6" width="112" height="24" rx="6" fill="#F1EFF4"/><text x="136" y="22" fill="#4A4350">Sáng sớm</text>
+      <rect x="196" y="6" width="112" height="24" rx="6" fill="#F1EFF4"/><text x="252" y="22" fill="#4A4350">Trước giờ bán</text>
+      <rect x="312" y="6" width="112" height="24" rx="6" fill="#FDF1E3"/><text x="368" y="22" fill="#B45F06">16:00</text>
+      <rect x="428" y="6" width="228" height="24" rx="6" fill="#A50064"/><text x="542" y="22" fill="#fff">17:00 – 21:00 · GIỜ VÀNG</text>
+      <rect x="660" y="6" width="116" height="24" rx="6" fill="#F1EFF4"/><text x="718" y="22" fill="#4A4350">Cuối ngày</text>
+    </g>
+    <!-- lanes -->
+    <rect x="4" y="38" width="772" height="112" rx="8" fill="#FBF3F8"/>
+    <rect x="4" y="154" width="772" height="126" rx="8" fill="#F3F1F6"/>
+    <rect x="4" y="284" width="772" height="130" rx="8" fill="#EEF7F5"/>
+    <g font-size="10.5" font-weight="800" text-anchor="middle">
+      <text x="40" y="90" fill="#A50064">NGƯỜI</text><text x="40" y="104" fill="#A50064">BÁN</text>
+      <text x="40" y="212" fill="#4A4350">AI</text><text x="40" y="226" fill="#4A4350">CORE</text>
+      <text x="40" y="345" fill="#168674">NGƯỜI</text><text x="40" y="359" fill="#168674">MUA</text>
+    </g>
+
+    <!-- loop arrow (behind boxes) -->
+    <path d="M690,244 V268 H254 V246" fill="none" stroke="#A50064" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+    <rect x="356" y="261" width="230" height="15" rx="7.5" fill="#fff" stroke="#E7C4DA"/>
+    <text x="471" y="271.5" text-anchor="middle" font-size="8.2" font-weight="700" fill="#A50064">Ngày mai dự báo chính xác hơn (vòng phản hồi)</text>
+
+    <!-- arrows -->
+    <g stroke="#4A4350" stroke-width="1.4" fill="none" marker-end="url(#a2)">
+      <path d="M138,124 V184"/>                      <!-- S1 -> A1 -->
+      <path d="M190,215 H200"/>                      <!-- A1 -> A2 -->
+      <path d="M254,186 V126"/>                      <!-- A2 -> S2 -->
+      <path d="M306,215 H316" stroke-dasharray="4 3"/><!-- A2 -> A3 -->
+      <path d="M370,186 V126"/>                      <!-- A3 -> S3 -->
+      <path d="M422,95 H486 V184"/>                  <!-- S3 -> A4 -->
+      <path d="M486,311 V246"/>                      <!-- B1 -> A4 -->
+      <path d="M538,205 H580 V309"/>                 <!-- A4 -> B2 -->
+      <path d="M626,311 V126"/>                      <!-- B2 -> S4 -->
+      <path d="M654,80 H718 V184"/>                  <!-- S4 -> A5 -->
+      <path d="M740,246 V309"/>                      <!-- A5 -> B3 -->
+    </g>
+    <g font-size="7.8" font-weight="700" text-anchor="middle">
+      <rect x="430" y="82" width="52" height="13" rx="6.5" fill="#1F1A24"/><text x="456" y="91.5" fill="#fff">ưu đãi lên</text>
+      <rect x="600" y="160" width="48" height="13" rx="6.5" fill="#1F1A24"/><text x="624" y="169.5" fill="#fff">đơn giữ</text>
+    </g>
+
+    <!-- boxes -->
+    <g font-size="9.6">
+      <!-- Seller lane -->
+      <rect x="86" y="66" width="104" height="58" rx="8" fill="#fff" stroke="#C9739F"/>
+      <text x="138" y="85" text-anchor="middle" font-weight="800">Nói tình hình quán</text>
+      <text x="138" y="100" text-anchor="middle" font-size="8.3" fill="#5E5866">“Còn 20 hộp cơm gà,</text>
+      <text x="138" y="112" text-anchor="middle" font-size="8.3" fill="#5E5866">2 kg thịt”</text>
+
+      <rect x="202" y="66" width="104" height="58" rx="8" fill="#fff" stroke="#C9739F"/>
+      <text x="254" y="85" text-anchor="middle" font-weight="800">Duyệt kế hoạch</text>
+      <text x="254" y="100" text-anchor="middle" font-size="8.3" fill="#5E5866">chuẩn bị bao nhiêu</text>
+      <text x="254" y="112" text-anchor="middle" font-size="8.3" fill="#5E5866">— một chạm</text>
+
+      <rect x="318" y="66" width="104" height="58" rx="8" fill="#fff" stroke="#A50064" stroke-width="1.8"/>
+      <text x="370" y="85" text-anchor="middle" font-weight="800">Duyệt giờ vàng</text>
+      <text x="370" y="100" text-anchor="middle" font-size="8.3" fill="#5E5866">sửa được giá, số suất;</text>
+      <text x="370" y="112" text-anchor="middle" font-size="8.3" fill="#5E5866">giá ≥ giá sàn</text>
+
+      <rect x="550" y="66" width="104" height="58" rx="8" fill="#fff" stroke="#C9739F"/>
+      <text x="602" y="85" text-anchor="middle" font-weight="800">Nhận đơn giữ</text>
+      <text x="602" y="100" text-anchor="middle" font-size="8.3" fill="#5E5866">tồn kho tự giảm,</text>
+      <text x="602" y="112" text-anchor="middle" font-size="8.3" fill="#5E5866">giao món cho khách</text>
+
+      <!-- AI lane -->
+      <rect x="86" y="186" width="104" height="58" rx="8" fill="#fff" stroke="#A50064"/>
+      <circle cx="100" cy="200" r="7" fill="#A50064"/><text x="100" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">H</text>
+      <text x="146" y="204" text-anchor="middle" font-weight="800">Hiểu câu nói</text>
+      <text x="138" y="220" text-anchor="middle" font-size="8.3" fill="#5E5866">→ món, số lượng,</text>
+      <text x="138" y="232" text-anchor="middle" font-size="8.3" fill="#5E5866">tồn kho</text>
+
+      <rect x="202" y="186" width="104" height="58" rx="8" fill="#fff" stroke="#2563EB"/>
+      <circle cx="216" cy="200" r="7" fill="#2563EB"/><text x="216" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">D</text>
+      <circle cx="232" cy="200" r="7" fill="#D97706"/><text x="232" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">T</text>
+      <text x="270" y="204" text-anchor="middle" font-weight="800">Dự báo</text>
+      <text x="254" y="220" text-anchor="middle" font-size="8.3" fill="#5E5866">+ tối ưu lượng</text>
+      <text x="254" y="232" text-anchor="middle" font-size="8.3" fill="#5E5866">nên chuẩn bị</text>
+
+      <rect x="318" y="186" width="104" height="58" rx="8" fill="#fff" stroke="#D97706"/>
+      <circle cx="332" cy="200" r="7" fill="#2563EB"/><text x="332" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">D</text>
+      <circle cx="348" cy="200" r="7" fill="#D97706"/><text x="348" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">T</text>
+      <text x="388" y="204" text-anchor="middle" font-weight="800">Báo dư</text>
+      <text x="370" y="220" text-anchor="middle" font-size="8.3" fill="#5E5866">→ đề xuất số suất,</text>
+      <text x="370" y="232" text-anchor="middle" font-size="8.3" fill="#5E5866">giá, khung giờ</text>
+
+      <rect x="434" y="186" width="104" height="58" rx="8" fill="#fff" stroke="#168674"/>
+      <circle cx="448" cy="200" r="7" fill="#A50064"/><text x="448" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">H</text>
+      <circle cx="464" cy="200" r="7" fill="#168674"/><text x="464" y="203" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">G</text>
+      <text x="502" y="204" text-anchor="middle" font-weight="800">Ghép cặp</text>
+      <text x="486" y="220" text-anchor="middle" font-size="8.3" fill="#5E5866">lọc cứng + xếp hạng</text>
+      <text x="486" y="232" text-anchor="middle" font-size="8.3" fill="#5E5866">+ giải thích lý do</text>
+
+      <rect x="666" y="186" width="104" height="58" rx="8" fill="#fff" stroke="#A50064"/>
+      <text x="718" y="204" text-anchor="middle" font-weight="800">Ghi kết quả bán</text>
+      <text x="718" y="220" text-anchor="middle" font-size="8.3" fill="#5E5866">bán được / còn dư</text>
+      <text x="718" y="232" text-anchor="middle" font-size="8.3" fill="#5E5866">→ học lại mô hình</text>
+
+      <!-- Buyer lane -->
+      <rect x="434" y="311" width="104" height="62" rx="8" fill="#fff" stroke="#6DB5A6"/>
+      <text x="486" y="330" text-anchor="middle" font-weight="800">Nói nhu cầu</text>
+      <text x="486" y="345" text-anchor="middle" font-size="8.3" fill="#5E5866">“Tối nay 2 người,</text>
+      <text x="486" y="357" text-anchor="middle" font-size="8.3" fill="#5E5866">80k, không cay”</text>
+
+      <rect x="550" y="311" width="104" height="62" rx="8" fill="#fff" stroke="#168674" stroke-width="1.8"/>
+      <text x="602" y="330" text-anchor="middle" font-weight="800">Xem gợi ý</text>
+      <text x="602" y="345" text-anchor="middle" font-size="8.3" fill="#5E5866">lý do + tiết kiệm</text>
+      <text x="602" y="357" text-anchor="middle" font-size="8.3" fill="#5E5866">→ xác nhận đặt giữ</text>
+
+      <rect x="666" y="311" width="104" height="62" rx="8" fill="#fff" stroke="#6DB5A6"/>
+      <text x="718" y="330" text-anchor="middle" font-weight="800">Nhận món</text>
+      <text x="718" y="345" text-anchor="middle" font-size="8.3" fill="#5E5866">“Bạn tiết kiệm 20k,</text>
+      <text x="718" y="357" text-anchor="middle" font-size="8.3" fill="#5E5866">cứu 2 suất ăn”</text>
+    </g>
+
+    <!-- buyer lane note -->
+    <text x="86" y="335" font-size="8.6" fill="#3D7A6E" font-weight="600">Người mua chỉ cần mở app vào giờ vàng —</text>
+    <text x="86" y="349" font-size="8.6" fill="#3D7A6E" font-weight="600">không phải tự so sánh từng quán.</text>
+    <text x="86" y="371" font-size="8.2" fill="#5E5866">AI không tự đặt hàng hay đổi giá: mọi hành động</text>
+    <text x="86" y="384" font-size="8.2" fill="#5E5866">đều cần người dùng bấm xác nhận.</text>
+  </svg>
+  </div>
+  <div class="caption">Hình 2. Workflow theo ba làn. Mũi tên liền = luồng chính; nét đứt = chờ đến mốc thời gian / vòng phản hồi về hôm sau.</div>
+
+  <div class="grid2" style="margin-top:3.6mm;align-items:start">
+    <div class="figure" style="padding:2mm">
+      <svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" font-family="Be Vietnam Pro, Inter, sans-serif">
+        <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A50064"/></marker></defs>
+        <text x="180" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#1F1A24">Vòng lặp tăng trưởng</text>
+        <g fill="none" stroke="#A50064" stroke-width="1.6" marker-end="url(#a4)">
+          <path d="M228,48 Q300,64 304,104"/>
+          <path d="M304,152 Q300,196 232,212"/>
+          <path d="M128,212 Q60,196 56,152"/>
+          <path d="M56,104 Q60,64 132,48"/>
+        </g>
+        <circle cx="180" cy="128" r="40" fill="#A50064"/>
+        <text x="180" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">MoMo</text>
+        <text x="180" y="139" text-anchor="middle" font-size="8" fill="#fff">thanh toán · ưu đãi</text>
+        <g font-size="8.8" text-anchor="middle">
+          <rect x="120" y="28" width="120" height="36" rx="8" fill="#EEF7F5" stroke="#6DB5A6"/>
+          <text x="180" y="43" font-weight="800">Nhiều người mua</text><text x="180" y="56" fill="#5E5866" font-size="8">nói nhu cầu mỗi tối</text>
+          <rect x="246" y="110" width="110" height="38" rx="8" fill="#F3F1F6" stroke="#B3ACBA"/>
+          <text x="301" y="125" font-weight="800">Tín hiệu nhu cầu</text><text x="301" y="138" fill="#5E5866" font-size="8">theo khu vực, giờ, món</text>
+          <rect x="120" y="194" width="120" height="38" rx="8" fill="#FBF3F8" stroke="#C9739F"/>
+          <text x="180" y="209" font-weight="800">Quán bán hết hàng dư</text><text x="180" y="222" fill="#5E5866" font-size="8">thêm doanh thu, thêm khách</text>
+          <rect x="4" y="110" width="110" height="38" rx="8" fill="#FDF1E3" stroke="#E5B377"/>
+          <text x="59" y="125" font-weight="800">Thêm quán tham gia</text><text x="59" y="138" fill="#5E5866" font-size="8">thêm ưu đãi giờ vàng</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:3mm">
+        <h3>MVP sẽ xây trước hạn nộp (P0)</h3>
+        <ul class="tight">
+          <li>Phiên dùng thử 1 chạm cho giám khảo, dữ liệu mẫu riêng từng phiên</li>
+          <li>Người bán: cập nhật bằng câu nói → dự báo → kế hoạch chuẩn bị → duyệt &amp; đăng giờ vàng</li>
+          <li>Người mua: nói nhu cầu → gợi ý có lý do → đặt giữ → tồn kho giảm</li>
+          <li>Đánh giá từng mô-đun AI so với baseline, công bố trung thực</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Đo hiệu quả</h3>
+        <ul class="tight">
+          <li><b>North Star:</b> suất ăn được giải cứu / tuần</li>
+          <li><b>Người bán:</b> % hàng dư bán được; lãi gộp so với chuẩn bị theo trung bình</li>
+          <li><b>Người mua:</b> tiền tiết kiệm / đơn; tỉ lệ quay lại sau 7 ngày</li>
+          <li><b>AI:</b> Recall@5; vi phạm ràng buộc = 0; sai số dự báo thấp hơn baseline</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout ok" style="margin-top:3.4mm">
+    <h3>Giả định cần kiểm chứng trước khi đầu tư lớn</h3>
+    <p>(1) Quán sẵn sàng giảm giá cuối ngày mà không sợ mất khách giá gốc · (2) Người mua chấp nhận đặt giữ và tự đến lấy · (3) Một câu nói tự nhiên đủ thay sổ sách để AI dự báo. <b>Cách kiểm chứng:</b> phỏng vấn 5 quán, khảo sát 20–30 người mua, 3–5 người dùng thử bản chạy thật.</p>
+  </div>
+
+  <div class="foot"><span>SmartMarket AI · Đề xuất ý tưởng · 02/12/2026 · Số liệu minh họa là giả lập, chưa phải kết quả đo</span><span>Trang 3/3</span></div>
+</div>
+
+</body>
+</html>
