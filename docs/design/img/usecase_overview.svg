@@ -78,7 +78,7 @@
 <text x="747" y="332" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-M05</text>
 <circle cx="864" cy="320" r="7" fill="#D97706"/><text x="864" y="323" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">T</text><circle cx="848" cy="320" r="7" fill="#2563EB"/><text x="848" y="323" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">D</text>
 <ellipse cx="755" cy="372" rx="122" ry="21" fill="#fff" stroke="#1F1A24" stroke-opacity=".55"/>
-<text x="755" y="370" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Xác nhận lấy món bằng mã</text>
+<text x="755" y="370" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Xác nhận lấy món bằng mã (B, A)</text>
 <text x="755" y="384" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-M06</text>
 <ellipse cx="245" cy="510" rx="122" ry="21" fill="#fff" stroke="#1F1A24" stroke-opacity=".55"/>
 <text x="237" y="508" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Tìm món giờ vàng (câu nói)</text>
@@ -108,14 +108,15 @@
 <text x="245" y="752" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Tua đồng hồ mô phỏng</text>
 <text x="245" y="766" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-C02</text>
 <ellipse cx="500" cy="702" rx="122" ry="21" fill="#fff" stroke="#5E5866" stroke-opacity=".55" stroke-dasharray="5 3"/>
-<text x="500" y="700" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Đóng ngày &amp; ghi dữ liệu</text>
+<text x="500" y="700" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Đóng ngày (tổng kết tạm)</text>
 <text x="500" y="714" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-S06 · ⏱</text>
 <ellipse cx="755" cy="650" rx="122" ry="21" fill="#fff" stroke="#1F1A24" stroke-opacity=".55"/>
 <text x="755" y="648" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Cài đặt món &amp; giá</text>
 <text x="755" y="662" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-M02</text>
 <ellipse cx="755" cy="702" rx="122" ry="21" fill="#fff" stroke="#1F1A24" stroke-opacity=".55"/>
-<text x="755" y="700" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Xem tổng kết ngày</text>
-<text x="755" y="714" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-M09</text>
+<text x="747" y="700" font-size="10.4" font-weight="700" fill="#1F1A24" text-anchor="middle">Tổng kết &amp; đối soát (câu nói)</text>
+<text x="747" y="714" font-size="8.6" font-weight="500" fill="#5E5866" text-anchor="middle">UC-M09</text>
+<circle cx="864" cy="702" r="7" fill="#A50064"/><text x="864" y="705" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">H</text>
 <g stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="52" cy="152" r="10" fill="#fff"/><line x1="52" y1="162" x2="52" y2="190"/><line x1="37" y1="173" x2="67" y2="173"/><line x1="52" y1="190" x2="41" y2="209"/><line x1="52" y1="190" x2="63" y2="209"/></g><text x="52" y="225" font-size="11.5" font-weight="800" fill="#D97706" text-anchor="middle">Nhà cung cấp</text><text x="52" y="238" font-size="9" font-weight="400" fill="#5E5866" text-anchor="middle">(mô phỏng)</text>
 <g stroke="#168674" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="52" cy="440" r="10" fill="#fff"/><line x1="52" y1="450" x2="52" y2="478"/><line x1="37" y1="461" x2="67" y2="461"/><line x1="52" y1="478" x2="41" y2="497"/><line x1="52" y1="478" x2="63" y2="497"/></g><text x="52" y="513" font-size="11.5" font-weight="800" fill="#168674" text-anchor="middle">Người mua</text><text x="52" y="526" font-size="9" font-weight="400" fill="#5E5866" text-anchor="middle">sinh viên,</text><text x="52" y="538" font-size="9" font-weight="400" fill="#5E5866" text-anchor="middle">văn phòng</text>
 <g stroke="#5E5866" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="52" cy="698" r="10" fill="#fff"/><line x1="52" y1="708" x2="52" y2="736"/><line x1="37" y1="719" x2="67" y2="719"/><line x1="52" y1="736" x2="41" y2="755"/><line x1="52" y1="736" x2="63" y2="755"/></g><text x="52" y="771" font-size="11.5" font-weight="800" fill="#5E5866" text-anchor="middle">Giám khảo</text>
