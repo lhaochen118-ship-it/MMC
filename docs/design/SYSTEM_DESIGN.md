@@ -759,10 +759,10 @@ Tính chất (lý do không có lỗi logic):
 ### 7.7. T3 — Kế hoạch nấu (B)
 
 Biến: `c_Lᵢ` (mẻ trưa), `c_Dᵢ` (mẻ chiều), số nguyên; với mỗi kịch bản s: `x_Lᵢˢ`, `x_Dᵢˢ` (bán vãng lai mẻ trưa/chiều), `vᵢˢ` (bán giờ vàng), `w_Lᵢˢ`, `w_Dᵢˢ` (bỏ đi).
-Dữ liệu: `Lᵢ` (suất đặt trước, lấy từ mẻ trưa); kịch bản vãng lai `Wᵢˢ` tách theo mẻ: `W_Lᵢˢ = round(ρ_L·Wᵢˢ)`, `W_Dᵢˢ = Wᵢˢ − W_Lᵢˢ` với `ρ_L = Σ share[10..15]`; `P90(W_Lᵢ) = round(ρ_L·p90)`, `P90(W_Dᵢ) = p90 − P90(W_Lᵢ)`; kịch bản nhu cầu giờ vàng `Gᵢˢ` (mục 10.3, ở mức giá mặc định `ḡᵢ = ⌊0,7pᵢ⌋` nếu hợp lệ, ngược lại mức hợp lệ cao nhất); chi phí nguyên liệu/suất `κᵢ`; trọng số chống lãng phí `λᵢ = 0,5·κᵢ`; **giá trị thu hồi** của một suất bán giờ vàng `σᵢ = min(ḡᵢ, κᵢ)` (món không đủ điều kiện giờ vàng theo BR-04: `Gᵢˢ = 0`).
+Dữ liệu: `Lᵢ` (suất đặt trước, lấy từ mẻ trưa); kịch bản vãng lai `Wᵢˢ` tách theo mẻ: `W_Lᵢˢ = round(ρ_L·Wᵢˢ)`, `W_Dᵢˢ = Wᵢˢ − W_Lᵢˢ` với `ρ_L = Σ share[10..15]`; `P90(W_Lᵢ) = round(ρ_L·p90)`, `P90(W_Dᵢ) = p90 − P90(W_Lᵢ)`; kịch bản nhu cầu giờ vàng `Gᵢˢ` (mục 10.3, ở mức giá mặc định `ḡᵢ = ⌊0,7pᵢ⌋` nếu hợp lệ, ngược lại mức hợp lệ cao nhất); chi phí nguyên liệu/suất `κᵢ`; trọng số chống lãng phí `λᵢ = 0,5·pᵢ` và chi phí mất khách `μᵢ = 0,5·pᵢ` (đều tính **theo suất**, tỉ lệ với giá bán chứ không với giá vốn — vì North Star và chỉ số chặn đếm **số suất** và **số khách**; nếu phạt theo κ, bộ tối ưu sẽ dồn phần dư vào món rẻ và làm lỡ khách ở món đắt; giá trị 0,5 là giả định, đã kiểm tra trên 10 seed ở mục 10.5b); **giá trị thu hồi** của một suất bán giờ vàng `σᵢ = min(ḡᵢ, κᵢ)` (món không đủ điều kiện giờ vàng theo BR-04: `Gᵢˢ = 0`).
 
 ```
-max  (1/S) Σₛ Σᵢ [ pᵢ·(x_Lᵢˢ + x_Dᵢˢ) + σᵢ·vᵢˢ − λᵢ·(w_Lᵢˢ + w_Dᵢˢ) ]  −  Σᵢ κᵢ·(c_Lᵢ + c_Dᵢ)
+max  (1/S) Σₛ Σᵢ [ pᵢ·(x_Lᵢˢ + x_Dᵢˢ) + σᵢ·vᵢˢ − λᵢ·(w_Lᵢˢ + w_Dᵢˢ) − μᵢ·(W_Lᵢˢ − x_Lᵢˢ + W_Dᵢˢ − x_Dᵢˢ) ]  −  Σᵢ κᵢ·(c_Lᵢ + c_Dᵢ)
 s.t. Lᵢ ≤ c_Lᵢ ≤ Lᵢ + P90(W_Lᵢ) ,   0 ≤ c_Dᵢ ≤ P90(W_Dᵢ)            (BR-06)
      x_Lᵢˢ ≤ c_Lᵢ − Lᵢ ,  x_Lᵢˢ ≤ W_Lᵢˢ ,  w_Lᵢˢ = c_Lᵢ − Lᵢ − x_Lᵢˢ     (mẻ trưa: dư bị bỏ lúc 16:00)
      x_Dᵢˢ ≤ c_Dᵢ ,  x_Dᵢˢ ≤ W_Dᵢˢ

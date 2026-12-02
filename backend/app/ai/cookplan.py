@@ -85,9 +85,9 @@ def _prepare(item: CookItemIn, n_scen: int) -> _Prepared:
     v = np.minimum(c_d - x_d, g[None, :])
     w_d = c_d - x_d - v
     lost_d = wd[None, :] - x_d
-    f_d = (2 * p * x_d + 2 * sigma * v - lam2 * w_d - 2 * mu * lost_d).sum(
-        axis=1
-    ) - 2 * n_scen * kappa * c_d[:, 0]
+    f_d = (2 * p * x_d + 2 * sigma * v - lam2 * w_d - 2 * mu * lost_d).sum(axis=1) - 2 * n_scen * kappa * c_d[
+        :, 0
+    ]
     return _Prepared(item, sigma, wl, wd, g, tuple(int(x) for x in f_l), tuple(int(x) for x in f_d))
 
 

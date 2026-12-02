@@ -180,7 +180,7 @@ def validate_item_settings(p: int, p_pre: int, f: int) -> list[str]:
 # ---------------------------------------------------------------- golden-hour demand (assumptions, §10.3)
 GH_CONV: dict[PriceLevel, float] = {PriceLevel.L80: 0.35, PriceLevel.L70: 0.55, PriceLevel.L60: 0.75}
 GH_THETA: dict[PriceLevel, float] = {PriceLevel.L80: 0.10, PriceLevel.L70: 0.15, PriceLevel.L60: 0.20}
-LAMBDA_WASTE_FACTOR = 0.5  # λ = 0.5 κ (§7.7)
-WASTE_FACTOR_P = float(__import__('os').environ.get('SM_WASTE_FACTOR_P', '0'))  # λ = factor × p when > 0
-SHORTAGE_FACTOR = float(__import__('os').environ.get('SM_SHORTAGE_FACTOR', '1.0'))  # μ = factor × p (§7.7)
+LAMBDA_WASTE_FACTOR = 0.5  # T4: λ = 0.5 κ (§7.9)
+WASTE_FACTOR_P = 0.5  # T3: λ = 0.5 p per discarded portion (§7.7)
+SHORTAGE_FACTOR = 0.5  # T3: μ = 0.5 p per turned-away walk-in (§7.7)
 SCENARIOS = 200  # S (§7.5)

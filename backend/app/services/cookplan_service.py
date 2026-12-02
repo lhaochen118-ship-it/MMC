@@ -135,7 +135,7 @@ def recommend_merchant(db: Session, sess: m.DemoSession, ref: RefData, merchant_
                 gh_scenarios=g_scen,
                 bom=dict(it.bom),
                 shortage_cost_vnd=round(SHORTAGE_FACTOR * setting.list_price_vnd),
-                waste_penalty_vnd=round(WASTE_FACTOR_P * setting.list_price_vnd) if WASTE_FACTOR_P > 0 else None,
+                waste_penalty_vnd=round(WASTE_FACTOR_P * setting.list_price_vnd),
             )
         )
         extra[iid] = (q.p10, q.p50, q.p90, cap_l, cap_d, k)

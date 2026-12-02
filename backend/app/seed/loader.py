@@ -16,8 +16,9 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from app.db import models as m
+from app.db.base import Base
 
-REFERENCE_ORDER: list[tuple[str, type[m.Base]]] = [
+REFERENCE_ORDER: list[tuple[str, type[Base]]] = [
     ("clusters", m.Cluster),
     ("merchants", m.Merchant),
     ("menu_items", m.MenuItem),
@@ -44,8 +45,8 @@ def read_json(data_dir: Path, name: str) -> list[dict[str, Any]]:
     return rows
 
 
-def _coerce(row: dict[str, Any], model: type[m.Base]) -> dict[str, Any]:
-    cols = {c.name for c in model.__table__.columns}  # type: ignore[attr-defined]
+def _coerce(row: dict[str, Any], model: type[Base]) -> dict[str, Any]:
+    cols = {c.name for c in model.__table__.columns}
     out: dict[str, Any] = {}
     for k, v in row.items():
         if k not in cols:

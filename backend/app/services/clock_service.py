@@ -54,8 +54,14 @@ class Job:
     phase: str
     summary: str
 
-    def as_dict(self) -> dict[str, str]:
-        return {"name": self.name, "phase": self.phase, "summary": self.summary}
+    def as_dict(self) -> dict[str, str | None]:
+        step = self.phase if self.phase in {s.value for s in Step} else None
+        return {
+            "name": self.name,
+            "phase": "P7" if step else self.phase,
+            "step": step,
+            "summary": self.summary,
+        }
 
 
 @dataclass
