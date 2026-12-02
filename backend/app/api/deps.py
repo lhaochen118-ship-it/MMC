@@ -203,11 +203,17 @@ def write(
 
 
 def error_body(err: DomainError) -> dict[str, Any]:
+    details = dict(err.details)
+    if isinstance(details.get("violations"), list):  # UI contract: [{code, message, ref}]
+        details["violations"] = [
+            v if isinstance(v, dict) else {"code": err.code, "message": str(v), "ref": None}
+            for v in details["violations"]
+        ]
     return {
         "status": err.http_status,
         "code": err.code,
         "message": err.message,
-        "details": jsonable_encoder(err.details),
+        "details": jsonable_encoder(details),
     }
 
 

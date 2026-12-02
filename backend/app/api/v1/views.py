@@ -172,11 +172,15 @@ def needs_view(db: Session, sess: m.DemoSession) -> dict[str, Any]:
         }
         for r in rows
     ]
+
+    def qty(v: object, unit: object) -> str:
+        return f"{int(str(v)):,} {'cái' if unit == 'cai' else unit}".replace(",", ".")
+
     explanations = [
-        f"{ln['name']}: tối thiểu {ln['need_min']} cho suất đã khóa, đề xuất mua {ln['need_recommended']} "
-        f"(đã trừ tồn còn hạn {ln['inv_usable']})"
+        f"{ln['name']}: tối thiểu {qty(ln['need_min'], ln['base_unit'])} cho suất đã khóa; đề xuất mua "
+        f"{qty(ln['need_recommended'], ln['base_unit'])} (đã trừ tồn còn hạn {qty(ln['inv_usable'], ln['base_unit'])})"
         for ln in lines
-        if int(ln["need_recommended"]) > 0  # type: ignore[call-overload]
+        if int(str(ln["need_recommended"])) > 0
     ]
     return {
         "cycle_id": str(cycle.cycle_id),
@@ -554,10 +558,32 @@ def day_summary_view(db: Session, sess: m.DemoSession) -> dict[str, Any]:
         "north_star": star(total),
         "cluster_north_star": star(ctotal),
         "groupbuy_saving_vnd": saving,
-        "ingredient_expired_cost_vnd": expired_cost,
+        "ingredient_waste_vnd": expired_cost,
+        "discard_rate": total("discarded") / cooked
+        if (cooked := total("cooked_lunch") + total("cooked_dinner"))
+        else None,
+        "channel_switch_rate": total("gh_switched") / total("gh_sold") if total("gh_sold") else None,
+        "explanations": _day_explanations(star(total)),
         "label": "Kết quả mô phỏng, không phải số liệu thực tế",
         "note": None if final else "Chưa đối soát: số bỏ đi đang theo sổ sách",
     }
+
+
+def _day_explanations(north: dict[str, Any]) -> list[str]:
+    """Template sentences (BR-21) for the North Star card; numbers come from day_close only."""
+    saved = north["portions_saved"]
+    out = [
+        f"Suất bỏ đi: {north['discarded']} so với {north['baseline_discarded']} theo cách làm thông thường (mô phỏng)",
+        f"Khách bị lỡ: {north['walk_in_lost']} so với {north['baseline_walk_in_lost']}",
+        f"Lãi gộp: {north['gross_profit_vnd']:,}đ so với {north['baseline_gross_profit_vnd']:,}đ".replace(
+            ",", "."
+        ),
+    ]
+    if saved > 0 and north["guards_ok"]:
+        out.append(f"Giảm {saved} suất bỏ đi mà không làm mất khách hay giảm lãi.")
+    elif saved > 0:
+        out.append("Bỏ đi ít hơn nhưng chỉ số chặn chưa đạt: không công bố giảm lãng phí.")
+    return out
 
 
 def _expired_cost(db: Session, sess: m.DemoSession) -> int:

@@ -440,9 +440,7 @@ class CheckpointIn(Strict):
 
 
 @router.get("/stock-expected")
-def stock_expected(
-    request: Request, context: Literal["afternoon_16h", "end_of_day"] | None = None
-) -> Any:
+def stock_expected(request: Request, context: Literal["afternoon_16h", "end_of_day"] | None = None) -> Any:
     def action(db: Session, sess: m.DemoSession) -> Any:
         deps.require_phase(sess, Phase.P6, Phase.P8)
         ctx = context or ("afternoon_16h" if sess.phase == Phase.P6.value else "end_of_day")
