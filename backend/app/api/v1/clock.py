@@ -118,7 +118,7 @@ def clock_body(db: Session, sess: m.DemoSession) -> dict[str, Any]:
         "epoch": sess.epoch,
         "seed": sess.seed,
         "pending_decision": pending,
-        "notifications": [{"id": n.seq, "sim_at": n.sim_at, "text": n.text} for n in notes],
+        "notifications": [{"id": n.seq, "sim_at": n.sim_at, "text": n.text} for n in reversed(list(notes))],  # oldest → newest
     }
 
 
