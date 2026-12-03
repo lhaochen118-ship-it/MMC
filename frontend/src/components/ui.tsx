@@ -10,12 +10,13 @@ export function cx(...parts: (string | number | false | null | undefined)[]): st
 }
 
 // ------------------------------------------------------------------------------------------------ Button
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ok' | 'inverse';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'ghostDanger' | 'danger' | 'ok' | 'inverse';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-300',
   secondary: 'bg-white text-ink border border-ink-line hover:bg-ink-surface disabled:text-ink-mute',
   ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-ink-mute',
+  ghostDanger: 'text-red-700 hover:bg-red-50 disabled:text-ink-mute',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50 disabled:text-red-300',
   ok: 'bg-ok-600 text-white hover:bg-ok-700 disabled:bg-ok-200',
   /** On a dark brand surface. */
@@ -330,15 +331,6 @@ export function Spinner({ label = 'Đang tải…' }: { label?: string }) {
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-xl border border-dashed border-ink-line bg-ink-surface p-4 text-center text-sm text-ink-mute">{children}</p>;
-}
-
-/** Shown when a screen is not usable in the current phase. */
-export function PhaseNotice({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-xl border border-ink-line bg-ink-surface p-3 text-sm text-ink-mute" role="note">
-      {children}
-    </div>
-  );
 }
 
 // ------------------------------------------------------------------------------------------------ Form controls

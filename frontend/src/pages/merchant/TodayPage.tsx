@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, ChevronRight, Circle, CircleDot, Settings2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Fragment } from 'react';
 import type { Phase } from '../../api/types';
 import { PickupWidget } from '../../components/PickupWidget';
 import { Button, Card, Details, LinkButton, cx } from '../../components/ui';
@@ -21,7 +22,6 @@ const PHASE_LINK: Partial<Record<Phase, { to: string; label: string }>> = {
   P3: { to: '/app/quan/nguyen-lieu', label: 'Xem nguyên liệu' },
   P4: { to: '/app/quan/bep', label: 'Mở kế hoạch nấu' },
   P6: { to: '/app/quan/gio-vang', label: 'Đăng giờ vàng' },
-  P7: { to: '/app/quan/gio-vang', label: 'Xem ưu đãi' },
   P8: { to: '/app/quan/tong-ket', label: 'Xem tổng kết' },
 };
 
@@ -52,6 +52,7 @@ function NextAction() {
   const pending = clock.pending_decision;
   const link = PHASE_LINK[clock.phase];
   const next = nextTarget(clock.phase, clock.step);
+  const pickupNow = clock.phase === 'P5' || clock.phase === 'P7';
 
   let action: ReactNode;
   if (pending) {
@@ -60,13 +61,13 @@ function NextAction() {
         {DECISION_CTA[pending.kind]}
       </Button>
     );
-  } else if (link && clock.phase !== 'P5') {
+  } else if (link && !pickupNow) {
     action = (
       <LinkButton to={link.to} variant="inverse" size="md" className="w-full sm:w-auto" icon={<ArrowRight className="h-4 w-4" aria-hidden />}>
         {link.label}
       </LinkButton>
     );
-  } else if (next && clock.phase !== 'P5') {
+  } else if (next && !pickupNow) {
     action = (
       <Button variant="inverse" className="w-full sm:w-auto" loading={busy} onClick={() => void advanceNext()} icon={<ChevronRight className="h-4 w-4" aria-hidden />}>
         Sang {targetLabel(next)}
@@ -81,7 +82,7 @@ function NextAction() {
         {pending ? DECISION_CTA[pending.kind] : info.merchantTodo}
       </h2>
       {action && <div className="mt-3">{action}</div>}
-      {clock.phase === 'P5' && <p className="mt-1 text-sm text-white/85">Nhập mã của khách ở ô bên dưới.</p>}
+      {pickupNow && !pending && <p className="mt-1 text-sm text-white/85">Nhập mã của khách ở ô bên dưới.</p>}
     </section>
   );
 }
@@ -91,15 +92,23 @@ function Timeline() {
   const pos = positionOf(clock.phase, clock.step);
   return (
     <Card title="Cả ngày">
-      <ol className="space-y-1.5">
+      <p className="px-2 text-xs font-semibold uppercase tracking-wide text-ink-mute" aria-hidden>
+        Thứ Tư
+      </p>
+      <ol className="mt-1.5 space-y-1.5">
         {PHASES.map((p) => {
           const ppos = positionOf(p.phase, p.phase === 'P7' ? 'P7a' : null);
           const done = p.phase === 'P7' ? pos > 9 : ppos < pos;
           const now = p.phase === clock.phase;
           const Icon = done ? CheckCircle2 : now ? CircleDot : Circle;
           return (
+            <Fragment key={p.phase}>
+            {p.phase === 'P3' && (
+              <li aria-hidden className="px-2 pt-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">
+                Thứ Năm
+              </li>
+            )}
             <li
-              key={p.phase}
               aria-current={now ? 'step' : undefined}
               className={cx('flex items-center gap-2 rounded-lg px-2 py-1 text-sm', now && 'bg-brand-50')}
             >
@@ -110,6 +119,7 @@ function Timeline() {
               </span>
               {done && <span className="sr-only">(đã xong)</span>}
             </li>
+            </Fragment>
           );
         })}
       </ol>
