@@ -136,7 +136,7 @@ export function ClockProvider({ clock, children }: { clock: ClockResponse; child
           setDismissed(null);
           toast.show({
             tone: 'info',
-            title: `Đồng hồ dừng ở ${res.stopped_at ?? res.phase} · ${phaseInfo(res.stopped_at ?? res.phase).title}: quán của bạn cần quyết định`,
+            title: `Dừng ở ${phaseInfo(res.stopped_at ?? res.phase).title}: cần bạn quyết định`,
             lines: res.jobs_run.map((j) => j.summary),
           });
         } else {
